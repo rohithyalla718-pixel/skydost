@@ -39,6 +39,9 @@ def execute(action: Action) -> None:
         pyautogui.doubleClick(*px(action.x, action.y))
     elif action.type == "right_click":
         pyautogui.rightClick(*px(action.x, action.y))
+    elif action.type == "open_url":
+        import webbrowser
+        webbrowser.open(action.text)
     elif action.type == "type":
         pyautogui.typewrite(action.text, interval=0.01)
     elif action.type == "key":

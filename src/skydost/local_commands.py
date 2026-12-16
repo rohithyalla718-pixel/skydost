@@ -39,6 +39,12 @@ def parse_local(task: str) -> list[Action] | None:
             Action("type", text=text_to_type, reason=f"type {text_to_type!r}"),
             Action("done", reason="task complete"),
         ]
+    chrome = re.fullmatch(r"open chrome and (?:search|seach) (.+)", task.strip().lower())
+    if chrome:
+        query = chrome.group(1)
+        url = f"https://www.youtube.com/results?search_query={query.replace(' ', '+')}"
+        return [Action("open_url", text=url, reason=f"YouTube lo {query} search"),
+                Action("done", reason="task complete")]
     telugu = task.strip()
     if "నోట్" in telugu and ("టైప్" in telugu or "type" in telugu.lower()):
         text_to_type = "hello mowa" if ("హలో" in telugu or "hello" in telugu.lower()) else "hello mowa"

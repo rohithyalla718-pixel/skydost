@@ -1,3 +1,3 @@
 """SkyDost — free, open-source, Windows-first voice + screen agent."""
 
-__version__ = "0.4.4"
+__version__ = "0.5.3"

@@ -10,7 +10,7 @@ import json
 import re
 from dataclasses import dataclass
 
-ALLOWED_TYPES = {"click", "double_click", "right_click", "type", "key",
+ALLOWED_TYPES = {"click", "double_click", "right_click", "type", "key", "open_url",
                  "scroll", "wait", "done"}
 
 
@@ -27,6 +27,8 @@ class Action:
     def describe(self) -> str:
         if self.type in {"click", "double_click", "right_click"}:
             return f"{self.type} at ({self.x}, {self.y}) — {self.reason}"
+        if self.type == "open_url":
+            return f"open {self.text} — {self.reason}"
         if self.type == "type":
             return f"type {self.text!r} — {self.reason}"
         if self.type == "key":
@@ -64,6 +66,11 @@ def parse_action(raw: str) -> Action:
     if atype in {"click", "double_click", "right_click", "scroll"}:
         action.x = _check_coord("x", data.get("x"))
         action.y = _check_coord("y", data.get("y"))
+    if atype == "open_url":
+        url = str(data.get("text", ""))
+        if not url.startswith("https://"):
+            raise ValueError("open_url must be https")
+        return Action(atype, text=url, reason=reason)
     if atype == "type":
         action.text = str(data.get("text", ""))
         if not action.text:
