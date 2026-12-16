@@ -1,0 +1,18 @@
+SkyDost v0.3 EXECUTE test — START HERE
+=======================================
+
+1. Ee folder lone unna  run_execute.bat  double-click chey.
+   (Paatha skydost-windows-test folder kaadu — andulo ee file undadu.)
+
+2. First time ayithe .venv create chesi packages install chestundi.
+   Oka nimisham wait chey.
+
+3. EXECUTE ani type chey.
+4. Task ki Enter kottu ("Open Notepad and type hello mowa").
+5. Gemini API key paste chey (screen meeda kanipinchadu).
+6. Prathi action ki Ctrl+Shift+Home = approve, Ctrl+Shift+End = stop.
+   Terminal click cheyyaku — target app focus lone unchu.
+
+Emergency stop: mouse top-left corner ki veyyi, leda Ctrl+C.
+Private/banking/password windows mundhe close chey — prathi step
+screenshot Gemini ki velthundi.
