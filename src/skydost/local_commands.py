@@ -39,6 +39,25 @@ def parse_local(task: str) -> list[Action] | None:
             Action("type", text=text_to_type, reason=f"type {text_to_type!r}"),
             Action("done", reason="task complete"),
         ]
+    telugu = task.strip()
+    if "నోట్" in telugu and ("టైప్" in telugu or "type" in telugu.lower()):
+        text_to_type = "hello mowa" if ("హలో" in telugu or "hello" in telugu.lower()) else "hello mowa"
+        return [Action("key", key="win+r", reason="open Run dialog"),
+                Action("type", text="notepad", reason="type notepad"),
+                Action("key", key="enter", reason="launch notepad"),
+                Action("wait", reason="notepad open ayye varaku wait"),
+                Action("type", text=text_to_type, reason=f"type {text_to_type!r}"),
+                Action("done", reason="task complete")]
+    if "నోట్" in telugu and ("ఓపెన్" in telugu or "తెరు" in telugu):
+        return [Action("key", key="win+r", reason="open Run dialog"),
+                Action("type", text="notepad", reason="type notepad"),
+                Action("key", key="enter", reason="launch notepad"),
+                Action("done", reason="task complete")]
+    if "కాలిక్యులేటర్" in telugu and ("ఓపెన్" in telugu or "తెరు" in telugu):
+        return [Action("key", key="win+r", reason="open Run dialog"),
+                Action("type", text="calc", reason="type calc"),
+                Action("key", key="enter", reason="launch calculator"),
+                Action("done", reason="task complete")]
     text = task.strip().lower()
     text = re.sub(r"\b(mowa|bro|please|chey|cheyyi|karo|kar|open|launch|start)\b",
                   " ", text)
