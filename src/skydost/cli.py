@@ -61,11 +61,26 @@ def main() -> None:
                         help="offline demo of the action pipeline")
     parser.add_argument("--check", action="store_true",
                         help="report Python/packages/env setup (no secrets shown)")
+    parser.add_argument("--voice", action="store_true",
+                        help="listen to the microphone for the task (Telugu/English)")
     parser.add_argument("--local-first", action="store_true",
                         help="run instant local sequence if it matches, else model")
     parser.add_argument("--local", action="store_true",
                         help="try instant local commands first (no model call)")
     args = parser.parse_args()
+    if args.voice:
+        from .voice import listen
+
+        for attempt in range(1, 4):
+            try:
+                args.task = listen()
+                break
+            except RuntimeError as exc:
+                print(exc, flush=True)
+                if attempt == 3:
+                    raise
+                print("Malli try cheddam mowa...", flush=True)
+        print(f"Voice lo vinnadi: {args.task!r}", flush=True)
 
     if args.check:
         check()
