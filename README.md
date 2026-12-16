@@ -7,12 +7,13 @@ generation of voice + screen agents (such as OpenAI's Skydive for Mac).
 It is **not affiliated with OpenAI**, contains no OpenAI code or assets, and
 was designed from publicly documented behaviour only.
 
-> Status: **alpha / v0.4.4.** Verified on a real Windows laptop
+> Status: **alpha / v0.5.3.** Verified on a real Windows laptop
 > (2026-12-16): offline demo, Gemini dry-run from a live screenshot, and a
 > execute runs where SkyDost opened Notepad with per-action approval,
 > and a local-sequence run that typed "hello mowa" into Notepad.
 > Telugu voice input verified too: "నోట్ పాడ్ ఓపెన్ చెయ్" opened Notepad.
-> Dry-run is the default.
+> Real task verified too: "open chrome and search telugu songs"
+> opened YouTube search results. Dry-run is the default.
 
 ## Why another one?
 
