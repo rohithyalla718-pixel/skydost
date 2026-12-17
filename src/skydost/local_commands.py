@@ -45,6 +45,51 @@ def parse_local(task: str) -> list[Action] | None:
         url = f"https://www.youtube.com/results?search_query={query.replace(' ', '+')}"
         return [Action("open_url", text=url, reason=f"YouTube lo {query} search"),
                 Action("done", reason="task complete")]
+    lowered = task.strip().lower()
+    if ("chrome" in lowered or "క్రోమ్" in task) and (
+            "open" in lowered or "ఓపెన్" in task or "తెరు" in task):
+        return [Action("open_url", text="https://www.google.com",
+                       reason="Chrome open chey"),
+                Action("done", reason="task complete")]
+    if ("youtube" in lowered or "యూట్యూబ్" in task) and (
+            "open" in lowered or "ఓపెన్" in task or "తెరు" in task):
+        return [Action("open_url", text="https://www.youtube.com",
+                       reason="YouTube open chey"),
+                Action("done", reason="task complete")]
+
+    _APPS = {
+        "explorer": "explorer", "files": "explorer", "file explorer": "explorer",
+        "downloads": "explorer shell:Downloads", "documents": "explorer shell:Personal",
+        "settings": "ms-settings:", "సెట్టింగ్స్": "ms-settings:",
+        "paint": "mspaint", "vs code": "code", "vscode": "code",
+        "whatsapp": "whatsapp:", "whats app": "whatsapp:", "what's up": "whatsapp:", "వాట్సాప్": "whatsapp:", "వాట్సప్": "whatsapp:",
+        "spotify": "spotify:", "telegram": "tg:", "టెలిగ్రామ్": "tg:",
+        "word": "winword", "excel": "excel", "powerpoint": "powerpnt",
+        "edge": "microsoft-edge:", "camera": "microsoft.windows.camera:",
+        "photos": "ms-photos:", "store": "ms-windows-store:",
+        "terminal": "wt", "cmd": "cmd", "control panel": "control",
+        "gmail": "https://mail.google.com", "జీమెయిల్": "https://mail.google.com",
+    }
+    if "open" in lowered or "ఓపెన్" in task or "తెరు" in task:
+        for name, target in _APPS.items():
+            if name in lowered or name in task:
+                if target.startswith("http"):
+                    return [Action("open_url", text=target, reason=f"{name} open chey"),
+                            Action("done", reason="task complete")]
+                return [Action("launch", text=target, reason=f"{name} open chey"),
+                        Action("done", reason="task complete")]
+
+    import re as _re
+    _m = _re.search(r"(.+?)\s+(open|ఓపెన్)", lowered) or _re.search(r"(.+?)\s+ఓపెన్", task)
+    if _m:
+        _name = _m.group(1).strip(" .")
+        if _name and len(_name) < 40 and not any(s in _name for s in ("నోట్", "కాలిక్యులేటర్", "notepad", "calculator")):
+            return [Action("key", key="win", reason="Windows search open chey"),
+                    Action("wait", amount=1, reason="search ready"),
+                    Action("type", text=_name, reason=f"{_name} search chey"),
+                    Action("wait", amount=1, reason="results ready"),
+                    Action("key", key="enter", reason="app open chey"),
+                    Action("done", reason="task complete")]
     telugu = task.strip()
     if "నోట్" in telugu and ("టైప్" in telugu or "type" in telugu.lower()):
         text_to_type = "hello mowa" if ("హలో" in telugu or "hello" in telugu.lower()) else "hello mowa"

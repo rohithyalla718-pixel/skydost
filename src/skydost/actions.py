@@ -10,7 +10,7 @@ import json
 import re
 from dataclasses import dataclass
 
-ALLOWED_TYPES = {"click", "double_click", "right_click", "type", "key", "open_url",
+ALLOWED_TYPES = {"click", "double_click", "right_click", "type", "key", "open_url", "launch",
                  "scroll", "wait", "done"}
 
 
@@ -27,7 +27,7 @@ class Action:
     def describe(self) -> str:
         if self.type in {"click", "double_click", "right_click"}:
             return f"{self.type} at ({self.x}, {self.y}) — {self.reason}"
-        if self.type == "open_url":
+        if self.type in {"open_url", "launch"}:
             return f"open {self.text} — {self.reason}"
         if self.type == "type":
             return f"type {self.text!r} — {self.reason}"

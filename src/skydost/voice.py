@@ -1,10 +1,23 @@
 """Voice input for SkyDost (optional: SpeechRecognition + sounddevice).
 
-Records 5 seconds from the microphone and transcribes with Google's free
-web speech recognition (no API key), te-IN first, then en-IN. Audio goes
-to Google for transcription only when you record.
+Restored to the exact recording path that was verified on the owner's
+laptop on 2026-12-16 (terminal voice test, mic level 1053/32767,
+Telugu 'Notepad open chey' transcribed): ONE default-device
+RawInputStream at 16000 Hz, te-IN first, then en-IN. The later
+multi-device / WASAPI experiments are removed on purpose -- they are
+what broke the pill (peak 0/1 on every device).
+A small mic-diag.txt is written next to the working directory on
+every recording so the next screenshot is decisive, not a guess.
 """
 from __future__ import annotations
+
+
+def _diag(lines: list[str]) -> None:
+    try:
+        with open("mic-diag.txt", "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n---\n")
+    except Exception:
+        pass
 
 
 def listen(language: str = "te-IN", seconds: int = 5) -> str:
@@ -18,10 +31,22 @@ def listen(language: str = "te-IN", seconds: int = 5) -> str:
     import time
     from array import array
 
-    for count in (3, 2, 1):
-        print(f"{count}...", flush=True)
-        time.sleep(0.7)
+    diag: list[str] = []
+    try:
+        default_in = sd.default.device[0]
+        info = sd.query_devices(default_in)
+        diag.append(f"default_input_device={default_in} name={info.get('name')!r} "
+                    f"native_rate={info.get('default_samplerate')} "
+                    f"channels={info.get('max_input_channels')}")
+    except Exception as exc:  # diag only, recording may still work
+        diag.append(f"default_device_query_failed={exc!r}")
+
     print(f"Matladu mowa... ({seconds} seconds recording)", flush=True)
+    try:
+        import winsound
+        winsound.Beep(880, 150)
+    except Exception:
+        pass
     chunks = bytearray()
 
     def callback(indata, frames, time_info, status):
@@ -33,11 +58,13 @@ def listen(language: str = "te-IN", seconds: int = 5) -> str:
     samples = array("h")
     samples.frombytes(bytes(chunks[: len(chunks) // 2 * 2]))
     peak = max((abs(s) for s in samples), default=0)
+    diag.append(f"samples={len(samples)} peak={peak}/32767")
+    _diag(diag)
     print(f"Mic level: {peak}/32767", flush=True)
     if peak < 300:
         raise RuntimeError(
-            "Mic sound chala takkuva mowa. Mic daggaraga matladu, "
-            "Windows mic permission/volume check chey.")
+            f"Mic sound chala takkuva mowa (level {peak}). "
+            "mic-diag.txt screenshot pampu, dani batti exact ga cheptha.")
     gain = min(20000 / peak, 8.0)
     if gain > 1.2:
         samples = array("h", [max(-32767, min(32767, int(s * gain)))

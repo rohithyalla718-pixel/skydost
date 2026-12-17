@@ -42,6 +42,16 @@ def execute(action: Action) -> None:
     elif action.type == "open_url":
         import webbrowser
         webbrowser.open(action.text)
+    elif action.type == "launch":
+        import os
+        import subprocess
+        target = action.text
+        if target.startswith("explorer "):
+            subprocess.Popen(["explorer.exe", target.split(" ", 1)[1]])
+        elif ":" in target and not target[1:3] == ":\\":
+            os.startfile(target)  # protocol: whatsapp:, ms-settings:, ...
+        else:
+            subprocess.Popen([target], shell=True)
     elif action.type == "type":
         pyautogui.typewrite(action.text, interval=0.01)
     elif action.type == "key":
