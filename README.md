@@ -7,13 +7,17 @@ generation of voice + screen agents (such as OpenAI's Skydive for Mac).
 It is **not affiliated with OpenAI**, contains no OpenAI code or assets, and
 was designed from publicly documented behaviour only.
 
-> Status: **alpha / v0.5.3.** Verified on a real Windows laptop
-> (2026-12-16): offline demo, Gemini dry-run from a live screenshot, and a
-> execute runs where SkyDost opened Notepad with per-action approval,
-> and a local-sequence run that typed "hello mowa" into Notepad.
-> Telugu voice input verified too: "నోట్ పాడ్ ఓపెన్ చెయ్" opened Notepad.
-> Real task verified too: "open chrome and search telugu songs"
-> opened YouTube search results. Dry-run is the default.
+> Status: **alpha / v0.7.2.** Verified on a real Windows laptop
+> (2026-12-16): offline demo, Gemini dry-run planning from a live
+> screenshot, a local-sequence execute run that opened Notepad and
+> typed "hello mowa" with per-action approval, Telugu voice input
+> ("నోట్ పాడ్ ఓపెన్ చెయ్" opened Notepad), the Siri-style floating
+> pill (mic click → speak → Approve on the pill, no terminal), and a
+> real browser task: "open chrome and search telugu songs" opened
+> YouTube search results. v0.7 expands the pill's app-open commands
+> (WhatsApp, File Explorer, Settings, VS Code and more) and v0.7.2
+> switches app opening to direct launch — that last fix is built and
+> unit-tested, retest on the laptop is pending. Dry-run is the default.
 
 ## Why another one?
 
@@ -39,7 +43,7 @@ voice / text task
 screenshot of the current screen
       |
       v
-vision model  ->  ONE JSON action  {click | type | key | scroll | wait | done}
+vision model  ->  ONE JSON action  {click | type | key | scroll | wait | open_url | launch | done}
       |
       v
 safety check  ->  risky? (send / delete / pay / password) -> ask first
@@ -51,7 +55,7 @@ you approve  ->  execute  ->  screenshot again  ->  repeat (max steps)
 ## Quick start (Windows)
 
 ```powershell
-git clone <your-repo-url> skydost
+git clone https://github.com/rohithyalla718-pixel/skydost.git
 cd skydost
 python -m venv .venv
 .venv\Scripts\activate
@@ -92,9 +96,12 @@ to prompt-inject the agent.
 - [x] v0.1 — action schema, safety gate, dry-run loop, provider presets
 - [x] v0.2 — instant local commands (no model call) + Gemini dry-run verified on Windows
 - [x] v0.3 — execute verified on Windows: Notepad opened, "hello mowa" typed
+- [x] v0.4 — Telugu/Hinglish/English voice input verified on Windows
+- [x] v0.5 — real task verified: YouTube search via `open_url`
+- [x] v0.6 — Siri-style floating pill (voice + Approve/Stop on the pill)
+- [x] v0.7 — expanded app-open commands; v0.7.2 direct-launch fix (laptop retest pending)
 - [ ] Windows UI Automation tree first (fewer screenshots, fewer API calls)
 - [ ] Changed-frame detection + screenshot downscaling
-- [ ] Telugu/Hinglish voice input (Whisper) + floating control pill
 - [ ] Teach mode: overlay pointer/circle instead of clicking
 - [ ] Free-tier failover: Gemini -> OpenRouter free -> Ollama local
 - [ ] Signed Windows installer
