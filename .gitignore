@@ -1,7 +1,12 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.pyc
+gate-result.txt
+*.log
+.skydost/
 dist/
 build/
 *.egg-info/

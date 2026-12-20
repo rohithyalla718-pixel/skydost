@@ -1,110 +1,149 @@
 # SkyDost
 
-**Talk to your Windows PC. It sees the screen, plans one step at a time, and clicks/types for you — with free models.**
+**Talk to your Windows PC in Telugu, English, or Tanglish — free, open source, and safety-first.**
 
-SkyDost is a clean-room, open-source computer-use agent inspired by the new
-generation of voice + screen agents (such as OpenAI's Skydive for Mac).
-It is **not affiliated with OpenAI**, contains no OpenAI code or assets, and
-was designed from publicly documented behaviour only.
+SkyDost is a clean-room, Windows-first desktop agent. You give a typed or
+spoken command ("Chrome open chey", "Telugu songs play chey", "1st link
+click chey", "volume penchu"); SkyDost works in your current app/tab,
+verifies what actually happened on screen, and always ends in a clear
+**Done**, **Failed**, or **Question** state — never stuck on "Working".
 
-> Status: **alpha / v0.7.2.** Verified on a real Windows laptop
-> (2026-12-16): offline demo, Gemini dry-run planning from a live
-> screenshot, a local-sequence execute run that opened Notepad and
-> typed "hello mowa" with per-action approval, Telugu voice input
-> ("నోట్ పాడ్ ఓపెన్ చెయ్" opened Notepad), the Siri-style floating
-> pill (mic click → speak → Approve on the pill, no terminal), and a
-> real browser task: "open chrome and search telugu songs" opened
-> YouTube search results. v0.7 expands the pill's app-open commands
-> (WhatsApp, File Explorer, Settings, VS Code and more) and v0.7.2
-> switches app opening to direct launch — that last fix is built and
-> unit-tested, retest on the laptop is pending. Dry-run is the default.
+It is built for people who think in Telugu but use English software:
+commands are understood in Telugu script, Roman Telugu (Tanglish), English,
+and mixed forms, including common misspellings and speech-recognition
+mishears. The interface and replies are in professional English.
 
-## Why another one?
+> **Status: alpha, active development (v5.0.0rc5).** The simulated release
+> gate passes (234/234 checks against a fake Windows/Chrome rig), and parts
+> have been verified on the maintainer's real Windows laptop (Chrome profile
+> opening, YouTube playback with sound check, volume control, fast verified
+> Chrome close). The full RC5 flow is **not yet live-verified end to end** —
+> real Chrome/LinkedIn/mic behaviour can still differ from simulation.
+> Expect rough edges; bug reports with the exported log are very welcome.
 
-|  | OpenAI Skydive | Freefall | **SkyDost (goal)** |
-|---|---|---|---|
-| Platform | macOS only at launch | macOS first, Windows preview | **Windows-first** |
-| Price | ChatGPT Pro / Business Premium | Free, bring your own model | **Free, free-tier presets** |
-| Models | GPT-6.1 Terra only | Any provider | Gemini free tier, OpenRouter free, Ollama local |
-| Language | English-first | English-first | **Telugu / Hinglish / English voice** |
-| Safety default | Pauses for sensitive actions | Dry-run + confirmations | **Dry-run by default, approve every action** |
-| Screen input | Live video stream | Changed frames | Screenshot per step today; changed-frame + UI tree (roadmap) |
+SkyDost is not affiliated with OpenAI. It contains no OpenAI or other
+proprietary code or assets and was designed clean-room from publicly
+documented behaviour of screen/voice agents.
 
-The honest trade-off: free models are rate-limited and a screenshot loop is
-slower than Skydive's live-video model. SkyDost aims to be *useful and free
-on a student Windows laptop*, not a 1:1 speed clone.
+## Why SkyDost?
 
-## How it works
+| | Paid screen agents | **SkyDost** |
+| --- | --- | --- |
+| Platform | macOS first | **Windows-first** |
+| Price | Subscription | **Free, bring a free-tier key** |
+| Models | One vendor | Gemini / Groq / OpenRouter free tiers, OpenAI optional |
+| Language | English-first | **Telugu / Tanglish / English commands** |
+| Safety | Varies | Approval before send/delete/pay/password actions; negation ("cheyaku") runs nothing |
 
-```
-voice / text task
-      |
-      v
-screenshot of the current screen
-      |
-      v
-vision model  ->  ONE JSON action  {click | type | key | scroll | wait | open_url | launch | done}
-      |
-      v
-safety check  ->  risky? (send / delete / pay / password) -> ask first
-      |
-      v
-you approve  ->  execute  ->  screenshot again  ->  repeat (max steps)
-```
+## What it does today
+
+- **Understands mixed-language commands** — Telugu script, Roman Telugu,
+  English, Tanglish, misspellings ("circkbuzz", "chuupi"), and negations
+  ("Chrome open cheyaku" opens nothing). Complaints clarify instead of
+  executing nonsense.
+- **Works where you are** — follow-ups act in the current app/tab
+  ("andulo messages open chey" = open messages *in there*); naming another
+  app/site overrides the current screen. One tab per task by default.
+- **Real page control** — Chrome is driven via the DevTools Protocol (CDP,
+  localhost) so numbered links, chat lists, and message boxes are clicked
+  and typed into by element identity, with the result verified. Windows UI
+  Automation and a masked-screenshot vision fallback cover native apps.
+- **Exact Chrome profile** — picks your signed-in profile (never a picker
+  guess), can open a named profile ("open chrome with work profile").
+- **App-first** — if a desktop app is installed it opens that; otherwise it
+  opens the web version. The chosen route is logged.
+- **Media & system** — YouTube search/play in the same tab with sound
+  verification, "third song pettu", volume, scroll, tab controls
+  (new/previous/reopen/refresh/back), Settings deep links.
+- **Voice** — push-to-talk (Ctrl+Shift+Space) with provider failover across
+  free speech models; low-confidence transcripts ask instead of acting.
+- **Never stuck** — every step has a time limit, a watchdog force-recovers
+  hangs, Stop/Pause always work, and every command ends Done/Failed/Question
+  with a reason. One-click log export for bug reports.
+
+## Safety model
+
+- **Approval before consequences**: sending a message, deleting, paying,
+  passwords/OTP, and closing Chrome with open tabs all stop and ask first.
+  A drafted message is typed but never sent without your "yes".
+- **Destination lock**: a named site opens directly — never via a Google
+  search of your raw sentence, never into the wrong app.
+- **Fail closed**: unknown voice sites ask for confirmation and launch
+  nothing; a login page is never reported as success.
+- **Keys stay local**: API keys live in Windows Credential Manager or a
+  DPAPI-encrypted file under `~/.skydost`, never in the repo, logs, or chat.
+- **Screen privacy**: vision fallback masks password fields; do not use any
+  screen agent on banking/OTP screens — a model that sees your screen can
+  see secrets on it, and on-screen text can attempt prompt injection.
 
 ## Quick start (Windows)
 
-```powershell
+Requirements: Windows 10/11, Python 3.11+ (tick "tcl/tk and IDLE" in the
+installer), Google Chrome.
+
+```
 git clone https://github.com/rohithyalla718-pixel/skydost.git
 cd skydost
-python -m venv .venv
-.venv\Scripts\activate
-pip install -e ".[windows]"
-
-# Offline demo — no API key, no mouse movement:
-python -m skydost.cli --demo "Notepad open chesi hello type chey"
-
-# Real model, still dry-run (prints planned actions only):
-$env:SKYDOST_API_KEY = "<your free Gemini / OpenRouter key>"
-$env:SKYDOST_MODEL = "<vision model id>"
-python -m skydost.cli "Open Notepad and type hello"
-
-# Actually control the PC (asks before every action):
-python -m skydost.cli --execute "Open Notepad and type hello"
+INSTALL_SKYDOST.bat
+START_SKYDOST.bat
 ```
 
-Copy `.env.example` for provider presets. **Never commit a real API key.**
+`INSTALL_SKYDOST.bat` creates a venv, installs the Windows dependencies,
+and runs the simulated release gate (about 2–3 minutes; do not close it
+until it prints "Installed"). Then try, typed first:
 
-## Safety rules built in
+- `Chrome open chey`
+- `Telugu songs play chey` → `third song pettu`
+- `LinkedIn open chey` → `andulo messages open chey`
+- `volume penchu`
+- `Chrome open cheyaku` (should run nothing)
 
-- Dry-run by default; `--execute` is opt-in.
-- Every action needs approval in execute mode, with a 3-second countdown
-  before typing so you can click the target window first.
-- Actions mentioning send / delete / pay / password / OTP / submit are
-  flagged and need an extra explicit confirmation.
-- Coordinates are validated to 0–1000 relative space before scaling.
-- Hard max-steps limit so the agent cannot loop forever.
-- Emergency stop: move the mouse to the top-left corner (PyAutoGUI failsafe)
-  or press Ctrl+C.
+Voice: press **Ctrl+Shift+Space** or the mic button. Add a free Gemini,
+Groq, or OpenRouter key in Settings for speech/vision/planning; local
+commands work without any key. Keys are stored locally only — never commit
+or share them.
 
-Never run any screen agent on banking, password, or OTP screens. A model
-that can see your screen can see secrets on it, and text on screen can try
-to prompt-inject the agent.
+Developers: `PYTHONPATH=src python -m skydost --gate` runs the full
+simulated gate on any OS; `python -m pytest tests` runs the unit tests.
+
+## Architecture
+
+```
+typed / voice command (Telugu · Tanglish · English)
+        |
+  lang.py        intent parsing, mishear/spelling repair, polarity guard
+        |
+  planner.py     goal loop: observe -> act -> verify, bounded replan
+        |
+  assistant.py   command routing, approvals, same-tab/context rules
+        |
+  runner.py      step time limits, watchdog, Stop/Pause, outcome log
+        |
+  platform_win   Windows UIA, Chrome profiles, volume, app launch
+  cdp.py         Chrome DevTools Protocol page control (stdlib only)
+  screen.py      screen/profile state, element finding, vision fallback
+  llm.py/voice.py free-tier provider failover (Gemini/Groq/OpenRouter)
+  platform_fake  simulated Windows/Chrome rig used by the release gate
+```
+
+The core has **zero required dependencies**; Windows extras (keyring,
+sounddevice, pycaw, uiautomation, Pillow, …) are optional installs.
 
 ## Roadmap
 
-- [x] v0.1 — action schema, safety gate, dry-run loop, provider presets
-- [x] v0.2 — instant local commands (no model call) + Gemini dry-run verified on Windows
-- [x] v0.3 — execute verified on Windows: Notepad opened, "hello mowa" typed
-- [x] v0.4 — Telugu/Hinglish/English voice input verified on Windows
-- [x] v0.5 — real task verified: YouTube search via `open_url`
-- [x] v0.6 — Siri-style floating pill (voice + Approve/Stop on the pill)
-- [x] v0.7 — expanded app-open commands; v0.7.2 direct-launch fix (laptop retest pending)
-- [ ] Windows UI Automation tree first (fewer screenshots, fewer API calls)
-- [ ] Changed-frame detection + screenshot downscaling
-- [ ] Teach mode: overlay pointer/circle instead of clicking
-- [ ] Free-tier failover: Gemini -> OpenRouter free -> Ollama local
-- [ ] Signed Windows installer
+- Live-verify the RC5 checklist on more Windows laptops; publish results
+- Signed one-click Windows installer
+- More Tanglish/Telugu command coverage from real user phrasings
+- Changed-frame screen updates (fewer screenshots, lower latency)
+- Teach mode: point at things instead of clicking
+- Plugin/command packs for common apps
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues are labelled
+`good first issue` — Tanglish phrasings, tests, docs, and Windows test
+reports are especially valuable. Please keep claims honest: only report
+what you verified on a real machine, and attach the exported log for bugs.
 
 ## Licence
 

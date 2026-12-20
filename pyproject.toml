@@ -1,21 +1,14 @@
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
-
 [project]
 name = "skydost"
-version = "0.7.2"
-description = "Free, open-source, Windows-first voice + screen computer-use agent"
-readme = "README.md"
-license = { text = "MIT" }
+version = "5.0.0rc5"
 requires-python = ">=3.11"
 dependencies = []
-
 [project.optional-dependencies]
-windows = ["mss", "Pillow", "PyAutoGUI"]
-
-[project.scripts]
-skydost = "skydost.cli:main"
-
+windows = ["keyring", "sounddevice", "pycaw", "comtypes", "psutil", "uiautomation", "Pillow"]
 [tool.setuptools.packages.find]
 where = ["src"]
+[tool.setuptools.package-data]
+skydost = ["assets/*"]
