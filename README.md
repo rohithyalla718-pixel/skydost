@@ -315,6 +315,7 @@ Start with a `good first issue`, include the exact phrase that failed, and attac
     <td align="center"><a href="https://github.com/Vishalyanamala27"><img src="https://github.com/Vishalyanamala27.png" width="80" alt="Vishalyanamala27"><br><strong>Vishalyanamala27</strong></a><br>Contributor</td>
     <td align="center"><a href="https://github.com/SaiScripts001"><img src="https://github.com/SaiScripts001.png" width="80" alt="SaiScripts001"><br><strong>SaiScripts001</strong></a><br>Contributor</td>
     <td align="center"><a href="https://github.com/Vamsikrishna799"><img src="https://github.com/Vamsikrishna799.png" width="80" alt="Vamsikrishna799"><br><strong>Vamsikrishna799</strong></a><br>Contributor</td>
+    <td align="center"><a href="https://github.com/rakeshreddy2128742"><img src="https://github.com/rakeshreddy2128742.png" width="80" alt="rakeshreddy2128742"><br><strong>rakeshreddy2128742</strong></a><br>Contributor</td>
   </tr>
 </table>
 
