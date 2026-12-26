@@ -1,6 +1,18 @@
+<h1 align="center"><img src="docs/assets/skydost-icon.png" alt="SkyDost blue-orb ping icon" width="56" valign="middle"> SkyDost <img src="docs/assets/skydost-icon.png" alt="ping" width="28" valign="middle"></h1>
+
+| 🇬🇧 **English main demo** | 🇮🇳 **Telugu main demo** |
+|---|---|
+| [![▶ Watch the English main demo on the SkyDost website](docs/assets/thumbnails/clip05-english-intro.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) | [![▶ Watch the Telugu main demo on the SkyDost website](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) |
+| **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 11s — “Can you explain how you work?” SkyDost answers in English on a real Windows desktop. ([MP4 file](docs/assets/clips/main-english.mp4)) | **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 13s — “తెలుగులోనే మాట్లాడు” / “హాయ్, మీరు ఎవరు?” SkyDost replies in Telugu. ([MP4 file](docs/assets/clips/main-telugu.mp4)) |
+
+<p align="center"><strong><a href="https://rohithyalla718-pixel.github.io/skydost/#demo">▶ Open the demo page — both main videos, all 8 clips, and how they were recorded</a></strong></p>
+
+> **Honest dubbing disclosure.** These are real screen recordings of SkyDost working on a real laptop. The **user's spoken lines — English and Telugu — were re-voiced (dubbed) after recording for clarity**, because the original microphone audio was noisy. **SkyDost's own replies are the original audio from the session.** Editing only removed errors, dead air, waiting time, and private information (jump cuts where time was removed; typed text is sped up). The commands you hear are the commands that were given; nothing was staged after the fact. Demo footage may show an older `RC29` label on the avatar card — RC44 shows `SkyDost • RC44`.
+
+---
+
 <p align="center"><img src="docs/assets/banner.png" alt="SkyDost — Free Telugu + English Voice Agent for Windows — Privacy First" width="100%"></p>
 
-<h1 align="center"><img src="docs/assets/skydost-icon.png" alt="SkyDost blue-orb ping icon" width="56" valign="middle"> SkyDost <img src="docs/assets/skydost-icon.png" alt="ping" width="28" valign="middle"></h1>
 
 <p align="center"><strong>Free Telugu + English Voice Agent for Windows — Privacy First</strong></p>
 
@@ -27,18 +39,18 @@
 
 > **Status: alpha (`v0.44.0-alpha`, RC44).** SkyDost is under active development. Behaviour varies by machine, microphone, network, and free-tier rate limits. Expect rough edges — and please report them with the built-in log export (right-click the avatar → **Export log**; review the log locally before sharing it). Typed commands are currently the most reliable path; voice is improving release by release.
 
----
+## Privacy First
 
-## Watch the two main demos
+SkyDost controls your desktop, so privacy is built in — not bolted on. This is the headline feature, not fine print.
 
-| 🇬🇧 **English main demo** | 🇮🇳 **Telugu main demo** |
-|---|---|
-| [![▶ Watch the English main demo on the SkyDost website](docs/assets/thumbnails/clip05-english-intro.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) | [![▶ Watch the Telugu main demo on the SkyDost website](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) |
-| **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 11s — “Can you explain how you work?” SkyDost answers in English on a real Windows desktop. ([MP4 file](docs/assets/clips/main-english.mp4)) | **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 13s — “తెలుగులోనే మాట్లాడు” / “హాయ్, మీరు ఎవరు?” SkyDost replies in Telugu. ([MP4 file](docs/assets/clips/main-telugu.mp4)) |
-
-<p align="center"><strong><a href="https://rohithyalla718-pixel.github.io/skydost/#demo">▶ Open the demo page — both main videos, all 8 clips, and how they were recorded</a></strong></p>
-
-> **Honest dubbing disclosure.** These are real screen recordings of SkyDost working on a real laptop. The **user's spoken lines — English and Telugu — were re-voiced (dubbed) after recording for clarity**, because the original microphone audio was noisy. **SkyDost's own replies are the original audio from the session.** Editing only removed errors, dead air, waiting time, and private information (jump cuts where time was removed; typed text is sped up). The commands you hear are the commands that were given; nothing was staged after the fact. Demo footage may show an older `RC29` label on the avatar card — RC44 shows `SkyDost • RC44`.
+- 🔑 **Your keys stay on your PC.** API keys saved in Settings are stored locally in **Windows Credential Manager** (fallback: an encrypted DPAPI file at `~/.skydost/secrets.dpapi`, then session memory only). Settings shows only the last 4 characters. Keys are never bundled in releases, never logged, never echoed — and SkyDost has **no server of its own** to send them to. There is **no telemetry or analytics** in the code.
+- 🛡️ **Strict Privacy Shield — ON by default.** Messaging, email, banking/UPI, login/OTP/checkout, and password-manager surfaces are hidden from logs and cloud AI and are never screenshot for vision. URLs are reduced to `scheme://host/[hidden]`, and sensitive text (OTPs, PINs, passwords, card/Aadhaar numbers, key-shaped tokens) is redacted before anything is logged or sent to a model. Honest limit: elements on shielded surfaces are still read **locally** so voice actions can work, and the local live monitor reads element names locally every few seconds — that local reading is not sent to cloud AI on shielded surfaces, and monitoring can be turned off in Settings.
+- 🙈 **Blind Messenger Mode — OFF by default; enable it in Settings for manual-only chats.** When ON, SkyDost does not read inside messaging apps: click/search/message actions inside chats are refused and you handle those conversations yourself. It ships OFF so voice messaging can work out of the box, so **turn it on if you want maximum chat privacy**. We do not claim an absolute "black screen": the window title/URL is still probed locally to detect the surface, and the local monitor limit above still applies.
+- 🔒 **Passwords are never read.** Fields marked as password fields by Windows or the browser are excluded from screen reading, clicking, and typing helpers; password areas are masked in screenshots; spoken/typed password/OTP/PIN/card text is refused with "enter manually" and logged only as `[private]`.
+- 🚫 **Manual-only blocked apps & private contacts.** Password managers (1Password, Bitwarden, KeePass, LastPass, Dashlane, Proton Pass, …) are blocked by default — SkyDost asks you to open them yourself. Add your own blocked apps/sites (e.g. your bank) and private contacts in Settings → Privacy; SkyDost will not open, search, or message them.
+- ⏹️ **Instant stop, always.** Press **Esc twice** (within a second) at any time to stop SkyDost immediately. It also yields the moment you click or type mid-action (instant takeover, on by default).
+- ✅ **Approval only for security actions.** Sending a message or email, voice/video calls, and planner steps involving payments/banking, passwords/OTP, buying, submitting, or deleting always draft/ask first (`Send "…" to X? Yes or no.`). Click targets labelled Send/Pay/Delete/Password/OTP/Submit and similar are refused to a specific-action prompt, and live voice cannot click Send/Pay/Delete or press Enter in a chat by itself. Normal actions run hands-free. Honest limits: there is **no shutdown/restart command** (the planner refuses such steps), and explicit editor delete / close-all-windows commands you give directly run without an approval prompt.
+- 🌐 **Network only where you point it.** Calls go only to the AI providers **you** configure with your own keys, to PyPI during install, to Microsoft's speech service only if the optional online voice speaks a reply, and to your own browser locally (`127.0.0.1`, Chrome DevTools) to work on the page you asked about. Screen/context is sent only to your configured provider, only while a command runs.
 
 ## See it work
 
@@ -58,19 +70,6 @@ All eight short clips from the same real sessions — one command or flow per cl
 Same disclosure as above: user voice re-voiced for clarity (English and Telugu), SkyDost replies original, errors/private details/gaps cut.
 
 ---
-
-## Privacy First
-
-SkyDost controls your desktop, so privacy is built in — not bolted on. This is the headline feature, not fine print.
-
-- 🔑 **Your keys stay on your PC.** API keys saved in Settings are stored locally in **Windows Credential Manager** (fallback: an encrypted DPAPI file at `~/.skydost/secrets.dpapi`, then session memory only). Settings shows only the last 4 characters. Keys are never bundled in releases, never logged, never echoed — and SkyDost has **no server of its own** to send them to. There is **no telemetry or analytics** in the code.
-- 🛡️ **Strict Privacy Shield — ON by default.** Messaging, email, banking/UPI, login/OTP/checkout, and password-manager surfaces are hidden from logs and cloud AI and are never screenshot for vision. URLs are reduced to `scheme://host/[hidden]`, and sensitive text (OTPs, PINs, passwords, card/Aadhaar numbers, key-shaped tokens) is redacted before anything is logged or sent to a model. Honest limit: elements on shielded surfaces are still read **locally** so voice actions can work, and the local live monitor reads element names locally every few seconds — that local reading is not sent to cloud AI on shielded surfaces, and monitoring can be turned off in Settings.
-- 🙈 **Blind Messenger Mode — OFF by default; enable it in Settings for manual-only chats.** When ON, SkyDost does not read inside messaging apps: click/search/message actions inside chats are refused and you handle those conversations yourself. It ships OFF so voice messaging can work out of the box, so **turn it on if you want maximum chat privacy**. We do not claim an absolute "black screen": the window title/URL is still probed locally to detect the surface, and the local monitor limit above still applies.
-- 🔒 **Passwords are never read.** Fields marked as password fields by Windows or the browser are excluded from screen reading, clicking, and typing helpers; password areas are masked in screenshots; spoken/typed password/OTP/PIN/card text is refused with "enter manually" and logged only as `[private]`.
-- 🚫 **Manual-only blocked apps & private contacts.** Password managers (1Password, Bitwarden, KeePass, LastPass, Dashlane, Proton Pass, …) are blocked by default — SkyDost asks you to open them yourself. Add your own blocked apps/sites (e.g. your bank) and private contacts in Settings → Privacy; SkyDost will not open, search, or message them.
-- ⏹️ **Instant stop, always.** Press **Esc twice** (within a second) at any time to stop SkyDost immediately. It also yields the moment you click or type mid-action (instant takeover, on by default).
-- ✅ **Approval only for security actions.** Sending a message or email, voice/video calls, and planner steps involving payments/banking, passwords/OTP, buying, submitting, or deleting always draft/ask first (`Send "…" to X? Yes or no.`). Click targets labelled Send/Pay/Delete/Password/OTP/Submit and similar are refused to a specific-action prompt, and live voice cannot click Send/Pay/Delete or press Enter in a chat by itself. Normal actions run hands-free. Honest limits: there is **no shutdown/restart command** (the planner refuses such steps), and explicit editor delete / close-all-windows commands you give directly run without an approval prompt.
-- 🌐 **Network only where you point it.** Calls go only to the AI providers **you** configure with your own keys, to PyPI during install, to Microsoft's speech service only if the optional online voice speaks a reply, and to your own browser locally (`127.0.0.1`, Chrome DevTools) to work on the page you asked about. Screen/context is sent only to your configured provider, only while a command runs.
 
 ## Features
 
