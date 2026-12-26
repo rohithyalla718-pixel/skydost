@@ -240,6 +240,23 @@ body.sd-cursor-on,body.sd-cursor-on a,body.sd-cursor-on button,body.sd-cursor-on
 body.sd-cursor-on .modal,body.sd-cursor-on .modal *,body.sd-cursor-on input,body.sd-cursor-on textarea,body.sd-cursor-on select,body.sd-cursor-on video{cursor:auto}
 @media(hover:none),(pointer:coarse){.sd-cursor-glow,.sd-cursor-halo,.sd-cursor-orb,#sdTrail{display:none}}
 @media(prefers-reduced-motion:reduce){.sd-cursor-glow,.sd-cursor-halo,.sd-cursor-orb,#sdTrail{display:none}.sd-cursor-orb::after{animation:none}}
+
+/* Flipping moments: buttons, options, nav, chips, clips */
+.btn,nav a,.chip,.clip,.footer-links a,.faq summary{position:relative;transform-style:preserve-3d;backface-visibility:hidden}
+.btn,.chip,nav a,.footer-links a{overflow:hidden}
+.btn::after,.chip::after,nav a::after,.footer-links a::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:42%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-220%) skewX(-18deg);opacity:0}
+.clip::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-25%;width:36%;pointer-events:none;z-index:3;background:linear-gradient(105deg,transparent,rgba(165,243,252,.28),transparent);transform:translateX(-240%) skewX(-16deg);opacity:0}
+@keyframes sdFlipIn{0%{transform:perspective(800px) rotateX(0) rotateY(0) translateY(0) scale(1)}35%{transform:perspective(800px) rotateX(-17deg) rotateY(9deg) translateY(-5px) scale(1.03)}68%{transform:perspective(800px) rotateX(9deg) rotateY(-5deg) translateY(-3px) scale(1.015)}100%{transform:perspective(800px) rotateX(0) rotateY(0) translateY(-3px) scale(1.02)}}
+@keyframes sdFlipClip{0%{transform:perspective(1100px) rotateX(0) rotateY(0) translateY(0)}38%{transform:perspective(1100px) rotateX(-7deg) rotateY(6deg) translateY(-7px)}72%{transform:perspective(1100px) rotateX(4deg) rotateY(-3deg) translateY(-5px)}100%{transform:perspective(1100px) rotateX(0) rotateY(0) translateY(-5px)}}
+@keyframes sdFlipPress{0%{transform:perspective(800px) rotateX(0) scale(1)}45%{transform:perspective(800px) rotateX(21deg) rotateY(-10deg) translateY(2px) scale(.96)}100%{transform:perspective(800px) rotateX(0) rotateY(0) translateY(-2px) scale(1.01)}}
+@keyframes sdShine{0%{transform:translateX(-220%) skewX(-18deg);opacity:0}25%{opacity:1}100%{transform:translateX(430%) skewX(-18deg);opacity:0}}
+.sd-flip-in{animation:sdFlipIn .62s cubic-bezier(.22,1.35,.36,1) both}
+.clip.sd-flip-in{animation:sdFlipClip .72s cubic-bezier(.22,1.3,.36,1) both}
+.sd-flip-press{animation:sdFlipPress .48s cubic-bezier(.22,1.4,.36,1) both!important}
+.sd-flip-in::after,.sd-flip-press::after{animation:sdShine .68s ease both}
+.btn,.chip,nav a,.footer-links a{transition:transform .28s cubic-bezier(.22,1.3,.36,1),box-shadow .28s ease,border-color .28s ease,background .28s ease,color .28s ease}
+@media(hover:none),(pointer:coarse){.sd-flip-in,.sd-flip-press{animation:none}}
+@media(prefers-reduced-motion:reduce){.sd-flip-in,.sd-flip-press,.sd-flip-in::after,.sd-flip-press::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -814,6 +831,38 @@ body.sd-cursor-on .modal,body.sd-cursor-on .modal *,body.sd-cursor-on input,body
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+/* Flipping moments + magnetic lift */
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if(reduced||!fine){return;}
+  var els=document.querySelectorAll('.btn,nav a,.chip,.clip,.footer-links a,.faq summary');
+  function restart(el,cls){
+    el.classList.remove('sd-flip-in','sd-flip-press');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+  els.forEach(function(el){
+    el.addEventListener('mouseenter',function(){restart(el,'sd-flip-in');});
+    el.addEventListener('animationend',function(ev){
+      if(ev.animationName.indexOf('sdFlip')===0){el.classList.remove('sd-flip-in','sd-flip-press');}
+    });
+    el.addEventListener('mousedown',function(){restart(el,'sd-flip-press');});
+    /* Magnetic lift: small pull toward cursor, spring back on leave (not clips: too large) */
+    if(!el.classList.contains('clip')){
+      el.addEventListener('mousemove',function(ev){
+        if(el.classList.contains('sd-flip-in')||el.classList.contains('sd-flip-press')){return;}
+        var r=el.getBoundingClientRect();
+        var x=(ev.clientX-r.left)/r.width-.5, y=(ev.clientY-r.top)/r.height-.5;
+        el.style.transform='perspective(700px) rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) translate('+(x*6)+'px,'+(y*5-3)+'px) scale(1.02)';
+      });
+      el.addEventListener('mouseleave',function(){el.style.transform='';});
+    }
+  });
 })();
 </script>
 </body>
