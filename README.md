@@ -134,7 +134,26 @@ SkyDost is a plain source ZIP from this repo's Releases — there is no compiled
 
 ## Try saying
 
-Say it or type it — Telugu, English, or Tanglish, however you naturally phrase it. Commands run in the foreground app/tab unless you name another.
+Say it or type it — English, Telugu, or Tanglish, however you naturally phrase it. Commands run in the foreground app/tab unless you name another.
+
+### Try saying — English
+
+| Say / type this | SkyDost does |
+|---|---|
+| `Open YouTube` | Opens YouTube directly |
+| `Play a song` | Plays a song in the current context |
+| `Open LinkedIn and draft a message` | Opens LinkedIn, then drafts a message — and asks before sending |
+| `Open Notepad and type hello` | Opens Notepad and types the text |
+| `Volume up` / `Volume down` | Volume up / down (`Mute the volume` also works) |
+| `Close Chrome` | Closes Chrome |
+| `Don't open Chrome` | **Nothing** — SkyDost respects polarity |
+| `Open Settings` | Opens Windows Settings (if it's ambiguous, SkyDost asks: app settings or desktop settings?) |
+| `Select all and copy` | Select all, then copy — in the current app |
+| `Next tab` / `Close tab` | Next tab / close tab |
+| `Scroll down` | Scrolls the current page/app |
+| `Explain this page` | Answers about what's on screen (shielded surfaces stay private) |
+
+### Telugu / Tanglish
 
 | Say / type this | SkyDost does |
 |---|---|
