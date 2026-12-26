@@ -1,18 +1,8 @@
 <h1 align="center"><img src="docs/assets/skydost-icon.png" alt="SkyDost blue-orb ping icon" width="56" valign="middle"> SkyDost <img src="docs/assets/skydost-icon.png" alt="ping" width="28" valign="middle"></h1>
 
-| 🇬🇧 **English main demo** | 🇮🇳 **Telugu main demo** |
-|---|---|
-| [![▶ Watch the English main demo on the SkyDost website](docs/assets/thumbnails/clip05-english-intro.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) | [![▶ Watch the Telugu main demo on the SkyDost website](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) |
-| **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 11s — “Can you explain how you work?” SkyDost answers in English on a real Windows desktop. ([MP4 file](docs/assets/clips/main-english.mp4)) | **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 13s — “తెలుగులోనే మాట్లాడు” / “హాయ్, మీరు ఎవరు?” SkyDost replies in Telugu. ([MP4 file](docs/assets/clips/main-telugu.mp4)) |
-
-<p align="center"><strong><a href="https://rohithyalla718-pixel.github.io/skydost/#demo">▶ Open the demo page — both main videos, all 8 clips, and how they were recorded</a></strong></p>
-
-> **Honest dubbing disclosure.** These are real screen recordings of SkyDost working on a real laptop. The **user's spoken lines — English and Telugu — were re-voiced (dubbed) after recording for clarity**, because the original microphone audio was noisy. **SkyDost's own replies are the original audio from the session.** Editing only removed errors, dead air, waiting time, and private information (jump cuts where time was removed; typed text is sped up). The commands you hear are the commands that were given; nothing was staged after the fact. Demo footage may show an older `RC29` label on the avatar card — RC44 shows `SkyDost • RC44`.
-
----
-
 <p align="center"><img src="docs/assets/banner.png" alt="SkyDost — Free Telugu + English Voice Agent for Windows — Privacy First" width="100%"></p>
 
+<p align="center"><img src="docs/assets/skydost-demo.gif" alt="SkyDost demo" width="720"></p>
 
 <p align="center"><strong>Free Telugu + English Voice Agent for Windows — Privacy First</strong></p>
 
@@ -26,7 +16,14 @@
   <img alt="Privacy First" src="https://img.shields.io/badge/Privacy-First-success">
 </p>
 
-<p align="center"><img src="docs/assets/skydost-demo.gif" alt="SkyDost demo" width="720"></p>
+| 🇬🇧 **English main demo** | 🇮🇳 **Telugu main demo** |
+|---|---|
+| [![▶ Watch the English main demo on the SkyDost website](docs/assets/thumbnails/clip05-english-intro.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) | [![▶ Watch the Telugu main demo on the SkyDost website](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) |
+| **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 11s — “Can you explain how you work?” SkyDost answers in English on a real Windows desktop. ([MP4 file](docs/assets/clips/main-english.mp4)) | **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 13s — “తెలుగులోనే మాట్లాడు” / “హాయ్, మీరు ఎవరు?” SkyDost replies in Telugu. ([MP4 file](docs/assets/clips/main-telugu.mp4)) |
+
+<p align="center"><strong><a href="https://rohithyalla718-pixel.github.io/skydost/#demo">▶ Open the demo page — both main videos, all 8 clips, and how they were recorded</a></strong></p>
+
+> **Honest dubbing disclosure.** These are real screen recordings of SkyDost working on a real laptop. The **user's spoken lines — English and Telugu — were re-voiced (dubbed) after recording for clarity**, because the original microphone audio was noisy. **SkyDost's own replies are the original audio from the session.** Editing only removed errors, dead air, waiting time, and private information (jump cuts where time was removed; typed text is sped up). The commands you hear are the commands that were given; nothing was staged after the fact. Demo footage may show an older `RC29` label on the avatar card — RC44 shows `SkyDost • RC44`.
 
 <p align="center">
   <a href="../../releases/latest"><strong>⬇ Download the alpha</strong></a> ·
