@@ -65,13 +65,15 @@ If voice quota runs out, typing still works: it is the most accurate path and sa
 
 ## Watch the main demos
 
+<p align="center"><a href="https://skydost-team.github.io/skydost/#demo"><img src="docs/assets/thumbnails/main-notepad.jpg" alt="▶ Watch the main Notepad voice demo on the SkyDost website" width="720"></a><br>
+<strong><a href="https://skydost-team.github.io/skydost/#demo">▶ Main demo — “Can you open Notepad for me?”</a></strong> · 7s — say it by voice and SkyDost opens Notepad hands-free, then confirms: “I've opened Notepad for you.” ([MP4 file](docs/assets/clips/main-notepad.mp4))</p>
+
+
 | 🇬🇧 **English main demo** | 🇮🇳 **Telugu main demo** |
 |---|---|
 | [![▶ Watch the English main demo on the SkyDost website](docs/assets/thumbnails/clip05-english-intro.jpg)](https://skydost-team.github.io/skydost/#demo) | [![▶ Watch the Telugu main demo on the SkyDost website](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://skydost-team.github.io/skydost/#demo) |
 | **[▶ Watch on the website](https://skydost-team.github.io/skydost/#demo)** · 11s — "Can you explain how you work?" SkyDost answers in English on a real Windows desktop. ([MP4 file](docs/assets/clips/main-english.mp4)) | **[▶ Watch on the website](https://skydost-team.github.io/skydost/#demo)** · 13s — "తెలుగులోనే మాట్లాడు" / "హాయ్, మీరు ఎవరు?" SkyDost replies in Telugu. ([MP4 file](docs/assets/clips/main-telugu.mp4)) |
 
-<p align="center"><a href="https://skydost-team.github.io/skydost/#demo"><img src="docs/assets/thumbnails/clip07-notepad-control.jpg" alt="▶ Watch the Notepad clip on the SkyDost website" width="480"></a><br>
-<strong><a href="https://skydost-team.github.io/skydost/#demo">▶ Notepad — “notepad open chey”</a></strong> · typed “open notepad” command: SkyDost opens Notepad, starts a new file, and closes it. ([MP4 file](docs/assets/clips/clip07-notepad-control.mp4))</p>
 
 > **Honest dubbing disclosure.** These are real screen recordings of SkyDost working on a real laptop. The **user's spoken lines — English and Telugu — were re-voiced (dubbed) after recording for clarity**, because the original microphone audio was noisy. **SkyDost's own replies are the original audio from the session.** Editing only removed errors, dead air, waiting time, and private information (jump cuts where time was removed; typed text is sped up).
 
