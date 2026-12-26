@@ -1,17 +1,7 @@
-"""Task lifecycle: the part RC1 got wrong.
+"""Bounded commands with reusable step workers and revoked execution leases.
 
-Guarantees (all enforced here, not left to individual commands):
-
-* Every task ends exactly once with DONE, FAILED or QUESTION.
-* Every blocking operation runs through ``Ctx.step`` / ``Ctx.wait_until``:
-  it runs in its own daemon thread and the task thread waits with a hard
-  timeout.  A hung step is *abandoned* (never joined) and the task fails
-  with the step name and the time it waited.
-* A supervisor thread watches the running task.  If a handler hangs
-  somewhere outside a step, the supervisor force-finishes the task,
-  abandons that worker thread and starts a fresh one, so the NEXT command
-  still runs.  Stop uses the same recovery.
-* Status always returns to "Ready" after a task ends.
+Timed-out Python threads cannot be killed. Their guarded input lease is revoked;
+completed native calls cannot be undone. A replacement worker handles new work.
 """
 from __future__ import annotations
 
@@ -56,6 +46,44 @@ class Task:
         self.data: dict = {}
 
 
+class StepWorker:
+    """One serial worker and COM apartment per healthy execution generation."""
+    def __init__(self):
+        self.jobs=queue.Queue()
+        self.closed=threading.Event()
+        threading.Thread(target=self.run,daemon=True,name='skydost-step-session').start()
+
+    def close(self):
+        self.closed.set()
+        self.jobs.put(None)
+
+    def run(self):
+        import sys
+        initialized=False
+        if sys.platform=='win32':
+            import ctypes
+            initialized=ctypes.windll.ole32.CoInitializeEx(None,0) in (0,1)
+            try:ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+            except Exception:pass
+        try:
+            while not self.closed.is_set():
+                job=self.jobs.get()
+                if job is None:break
+                fn,box,done,valid,report=job
+                from .pointer import scope,check
+                scope.valid=lambda: not self.closed.is_set() and valid()
+                scope.report=report
+                try:
+                    check()
+                    box['v']=fn()
+                except BaseException as exc:box['e']=exc
+                finally:
+                    scope.valid=lambda:False
+                    done.set()
+        finally:
+            if initialized:ctypes.windll.ole32.CoUninitialize()
+
+
 class Ctx:
     """What a handler may use to touch the outside world."""
 
@@ -68,7 +96,7 @@ class Ctx:
 
     # -- primitives --------------------------------------------------------
     def check(self) -> None:
-        if self.task.cancel.is_set():
+        if self.task.cancel.is_set() or self.task.finished or not self.runner._alive:
             raise Cancelled()
 
     def sleep(self, seconds: float) -> None:
@@ -83,17 +111,14 @@ class Ctx:
         box: dict = {}
         done = threading.Event()
 
-        def target() -> None:
-            try:
-                box["v"] = fn()
-            except BaseException as exc:  # noqa: BLE001 - reported to caller
-                box["e"] = exc
-            finally:
-                done.set()
-
-        self.task.waiting_on = name
-        threading.Thread(target=target, daemon=True,
-                         name=f"step-{name}").start()
+        expiry=min(time.monotonic()+scaled,self.task.deadline)
+        closed=threading.Event()
+        self.check()
+        worker=self.runner._step_worker
+        valid=lambda:not closed.is_set() and not self.task.cancel.is_set() and not self.task.finished and self.runner._alive and time.monotonic()<expiry
+        report=lambda msg:self.runner.diag.step(self.task.rec,"pointer","note",0.0,msg)
+        self.task.waiting_on=name
+        worker.jobs.put((fn,box,done,valid,report))
         t0 = time.monotonic()
         try:
             while not done.wait(0.04):
@@ -104,7 +129,11 @@ class Ctx:
                 if now > self.task.deadline:
                     raise StepTimeout(name, self.task.deadline_s, "task")
         finally:
+            closed.set()
             self.task.waiting_on = None
+            if not done.is_set():self.runner._retire_step_worker(worker)
+        self.check()
+        if time.monotonic()>expiry:raise StepTimeout(name,scaled)
         if "e" in box:
             raise box["e"]
         return box.get("v")
@@ -127,7 +156,7 @@ class Ctx:
                       f"{type(exc).__name__}: {exc}")
             raise
         diag.step(self.task.rec, name, "ok", time.monotonic() - t0,
-                  _short(value))
+                  "[audio or transcript]" if name in ("listen","transcribe","voice_recognition") else _short(value))
         return value
 
     def wait_until(self, name: str, probe: Callable, timeout: float,
@@ -145,7 +174,9 @@ class Ctx:
             self.check()
             tries += 1
             try:
-                last = self._run_bounded(name, probe, call_timeout)
+                remaining = scaled - (time.monotonic() - t0)
+                if remaining <= 0: raise StepTimeout(name, scaled)
+                last = self._run_bounded(name, probe, min(call_timeout, remaining / self.runner.timeout_scale))
                 if accept(last):
                     self.runner.diag.step(self.task.rec, name, "ok",
                                           time.monotonic() - t0,
@@ -162,7 +193,7 @@ class Ctx:
                     self.task.rec, name, "UNMET", time.monotonic() - t0,
                     f"{tries} checks in {scaled:.0f}s, last={_short(last)} {err}".strip())
                 return False, last
-            self.sleep(interval)
+            self.sleep(min(interval, max(0, scaled - (time.monotonic() - t0))))
 
 
 def _short(v) -> str:
@@ -177,7 +208,13 @@ class Runner:
                  timeout_scale: float = 1.0) -> None:
         self.dispatcher = dispatcher
         self.diag = diag
-        self.on_event = on_event or (lambda kind, data: None)
+        callback=on_event or (lambda kind,data:None)
+        def safe_event(kind,data):
+            try:callback(kind,data)
+            except Exception:
+                # A UI subscriber must not kill the command worker.
+                pass
+        self.on_event=safe_event
         self.task_deadline = task_deadline
         self.grace = grace
         self.timeout_scale = timeout_scale
@@ -187,10 +224,13 @@ class Runner:
         self._lock = threading.RLock()
         self._gen = 0
         self._tid = 0
+        self._stop_through = 0
+        self._owner = threading.local()
         self._pending = 0
         self._alive = True
         self._idle = threading.Event()
         self._idle.set()
+        self._step_worker=StepWorker()
         self._spawn_worker()
         threading.Thread(target=self._supervise, daemon=True,
                          name="skydost-watchdog").start()
@@ -198,6 +238,7 @@ class Runner:
     # -- public ------------------------------------------------------------
     def submit(self, text: str | None, source: str = "typed") -> Task:
         with self._lock:
+            if not self._alive:raise RuntimeError("SkyDost has shut down.")
             self._tid += 1
             rec = self.diag.begin(source, text if text is not None else "(voice)")
             task = Task(self._tid, text, source, rec, self.task_deadline)
@@ -209,8 +250,11 @@ class Runner:
 
     def stop(self) -> None:
         """Cancel the running task and drop queued ones; always recovers."""
+        if getattr(self,'speaker',None):self.speaker.stop()
         with self._lock:
+            self._stop_through = self._tid
             task = self.current
+            if task: task.cancel.set()
             try:
                 while True:
                     queued = self._q.get_nowait()
@@ -226,9 +270,18 @@ class Runner:
         return self._idle.wait(timeout)
 
     def shutdown(self) -> None:
+        self.stop()
         self._alive = False
+        self._step_worker.close()
         with self._lock:
+            if self.current:self.current.cancel.set()
             self._gen += 1
+
+    def _retire_step_worker(self,worker):
+        with self._lock:
+            if self._step_worker is worker:
+                worker.close()
+                if self._alive:self._step_worker=StepWorker()
 
     # -- internals ---------------------------------------------------------
     def _spawn_worker(self) -> None:
@@ -242,12 +295,17 @@ class Runner:
                 task = self._q.get(timeout=0.2)
             except queue.Empty:
                 continue
-            if task.finished:
-                continue
+            with self._lock:
+                if gen!=self._gen or not self._alive:
+                    if not task.finished:self._q.put(task)
+                    return
+            if task.finished:continue
             self._run(task, gen)
 
     def set_status(self, status: str) -> None:
-        self._set_status(status)
+        owner = getattr(self._owner, "task", None)
+        if owner is None or (owner is self.current and not owner.cancel.is_set()):
+            self._set_status(status)
 
     def _set_status(self, status: str) -> None:
         self.status = status
@@ -255,6 +313,10 @@ class Runner:
 
     def _run(self, task: Task, gen: int) -> None:
         with self._lock:
+            if task.id <= self._stop_through or not self._alive:
+                self._finish(task, Result(FAILED, "Stopped."), "cancel", None)
+                return
+            self._owner.task = task
             self.current = task
             task.started = time.monotonic()
             task.deadline = task.started + task.deadline_s
@@ -263,6 +325,7 @@ class Runner:
         waited = None
         try:
             res = self.dispatcher(ctx)
+            ctx.check()
             ended = "handler"
         except Cancelled:
             res, ended = Result(FAILED, "Stopped."), "cancel"
@@ -283,17 +346,28 @@ class Runner:
         with self._lock:
             if task.finished:
                 return
+            task.data["outcome"] = res.outcome
             task.finished = True
+            if ended != "handler": task.cancel.set()
             if self.current is task:
                 self.current = None
-            self.diag.finish(task.rec, res.outcome, res.message, ended, waited)
+            try: self.diag.finish(task.rec,res.outcome,"[conversation omitted]" if task.data.get("captions") and res.outcome=="done" else res.message,ended,waited)
+            except Exception: task.rec["log_error"] = True
             self._pending -= 1
             empty = self._pending <= 0
+        if (task.source=='voice' or task.data.get('spoken',{}).get('explicit')) and task.source!='v253_live' and not task.data.get('v253_live') and not task.data.get('captions') and getattr(self,'speaker',None) and not task.cancel.is_set() and empty:
+            d=task.data.get('spoken',{})
+            d['opened']=res.outcome=='done' and d.get('kind') in ('open_app','open_site') and res.message.casefold().startswith(str(d.get('target') or '').casefold()+' is open')
+            d['approval']=res.outcome=='question' and any(w in res.message.lower() for w in ('send','approve','confirm','delete','shutdown'))
+            d['cancel']=d.get('cancel') or 'nothing was run' in res.message.lower()
+            try:self.speaker.say(d,res.outcome)
+            except Exception:pass
         self.on_event("result", {"id": task.id, "outcome": res.outcome,
                                  "message": res.message, "ended_by": ended})
-        if empty:
-            self._set_status("Ready")
-            self._idle.set()
+        with self._lock:
+            if self._pending == 0:
+                self._set_status("Ready")
+                if self._pending == 0: self._idle.set()
 
     def _recover_if_stuck(self, task: Task, why: str) -> None:
         with self._lock:
@@ -309,16 +383,15 @@ class Runner:
                f"Failed: SkyDost stopped waiting on '{waited}' (watchdog). "
                "It is ready for the next command.")
         with self._lock:
+            if task.finished or self.current is not task:return
+            self._retire_step_worker(self._step_worker)
             self._gen += 1             # old worker exits when it returns
             self.current = None
         self._finish(task, Result(FAILED, msg),
                      "cancel_forced" if why == "stop" else "watchdog", waited)
         with self._lock:
-            self._spawn_worker()
-            idle = self._pending <= 0
-        if idle:
-            self._idle.set()
-            self._set_status("Ready")
+            if self._alive:self._spawn_worker()
+
 
     def _supervise(self) -> None:
         while self._alive:

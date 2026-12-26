@@ -1,2 +1,2 @@
-"""SkyDost RC4 - live-monitored, full-control Windows assistant."""
-__version__ = "5.0.0-rc5"
+"""SkyDost Windows Agentic AI — RC44 (alpha)."""
+__version__="0.44.0-alpha"

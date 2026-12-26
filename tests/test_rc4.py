@@ -16,8 +16,8 @@ def test_rc4_intents():
     assert parse("open new tab")[0].kind == "tab"
     it = parse("now send hi message to the 1st chat")[0]
     assert it.kind == "draft_message" and it.args["n"] == 1 and it.args["text"] == "hi"
-    it = parse("send hi message to priya sharma")[0]
-    assert it.args["name"] == "Priya Sharma"
+    it = parse("send hi message to abhiram tanna")[0]
+    assert it.args["name"] == "Abhiram Tanna"
     assert parse("cricbuzz lo india match score chudu")[0].kind == "plan"
     assert parse("settings lo wifi on chey")[0].kind == "settings_wifi"  # RC5 direct
     assert clean_query("ninna crciket score chupi") == "yesterday cricket score"

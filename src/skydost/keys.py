@@ -11,8 +11,8 @@ from pathlib import Path
 
 HOME = Path.home() / ".skydost"
 SERVICE = "SkyDost"
-PROVIDERS = ("gemini", "groq", "openrouter", "openai")
-ENV = {"gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY", "SKYDOST_API_KEY"),
+PROVIDERS = ("gemini", "groq", "openrouter", "openai", "sarvam")
+ENV = {"sarvam": ("SARVAM_API_KEY",), "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY", "SKYDOST_API_KEY"),
        "groq": ("GROQ_API_KEY",), "openrouter": ("OPENROUTER_API_KEY",),
        "openai": ("OPENAI_API_KEY",)}
 
@@ -127,8 +127,8 @@ class Prefs:
         except (OSError, ValueError):
             self.data = {}
 
-    def get(self, key: str):
-        return self.data.get(key, self.DEFAULTS.get(key))
+    def get(self, key: str, default=None):
+        return self.data.get(key, self.DEFAULTS.get(key, default))
 
     def set(self, key: str, value) -> None:
         self.data[key] = value

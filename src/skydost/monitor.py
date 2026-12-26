@@ -66,7 +66,7 @@ class LiveMonitor:
         try:
             st = self.p.screen_state(elements)
         except Exception:
-            return self.snapshot()[0]
+            return None
         self._store(st)
         return st
 
@@ -85,6 +85,12 @@ class LiveMonitor:
         return changed
 
     def _loop(self):
+        import sys
+        if sys.platform=="win32":
+            import ctypes
+            ctypes.windll.ole32.CoInitializeEx(None,0)
+            try:ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+            except Exception:pass
         last_elements = 0.0
         while not self._stop.wait(self.interval):
             if self._paused.is_set() or not self.enabled():
@@ -108,10 +114,9 @@ class LiveMonitor:
     def context_line(self) -> str:
         st, age = self.snapshot()
         if st is None:
-            return "Monitoring your laptop..."
-        title = (st.tab_title or st.window_title or "").replace(" - Google Chrome", "")
-        app = (st.app or "").replace(".exe", "")
-        prof = f" ({st.chrome_profile_name})" if st.chrome_profile_name else ""
-        if title:
-            return f"Live: {title[:60]}{prof}"
-        return f"Live: {app or 'desktop'}{prof}"
+            return "Live: waiting for the active window"
+        from .screen import surface_label
+        prof = f" ({st.chrome_profile_name})" if st.chrome_profile_name \
+            and "Chrome" in surface_label(st) else ""
+        if not st.app:return "Live: foreground unavailable"
+        return f"Live: {surface_label(st)}{prof}"

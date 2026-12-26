@@ -42,6 +42,23 @@ class Platform:
     def open_settings(self, page: str = "") -> bool: return False
     def wifi_state(self): return None                  # True | False | None
     def tab_count(self) -> int: return 0
+    def move_pointer(self, element) -> bool: return False
+    # --- RC7 universal control primitives (any app/browser/window)
+    def discover_apps(self) -> dict: return {}
+    def browser_path(self, kind: str): return None
+    def browser_running(self, kind: str) -> bool: return False
+    def focus_browser(self, kind: str) -> bool: return False
+    def browser_title(self, kind: str) -> str: return ""
+    def browser_profiles(self, kind: str) -> list: return []
+    def launch_browser(self, kind: str, profile_dir: str = "",
+                       url: str = "") -> bool: return False
+    def navigate_browser(self, kind: str, url: str) -> bool: return False
+    def pointer_click(self, x: int, y: int, button: str = "left",
+                      count: int = 1) -> bool: return False
+    def drag(self, x1, y1, x2, y2) -> bool: return False
+    def universal_action(self, action: dict, state=None):
+        """(ok, message) generic action on the live window."""
+        return (False, "not available on this platform")
     # --- system
     def volume_keys(self, key: str, presses: int) -> None: ...
     def master_volume(self) -> int | None: ...

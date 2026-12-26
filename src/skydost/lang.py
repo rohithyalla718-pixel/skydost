@@ -37,9 +37,10 @@ for canon, words in {
            "telupu telupandi tell"),
     "_ante": "ante anta",
     "_andulo": "andulo andhulo daanilo danilo adilo idilo andulone",
-    "_yes": "yes yeah yep ok okay sare avunu avuna haan aamen confirm",
-    "_no": "no nope",
+    "_yes": "yes yeah yep ok okay sare avunu avuna haan aamen confirm haa avunaa",
+    "_no": "no nope vaddu vaddhu aagandi",
     "_neg": "vaddu vaddhu vadhu vaddandi dont donot never cancel nevermind",
+    "_press": "nokku nokkandi kottu kottandi",
 }.items():
     ROMAN.update(_m(canon, words))
 
@@ -52,6 +53,9 @@ for canon, words in {
     "_play": "ప్లే వినిపించు వినిపించండి వినిపించవా",
     "_put": "పెట్టు పెట్టండి పెట్టవా",
     "telugu": "తెలుగు",
+    "downloads": "డౌన్లోడ్స్ డౌన్లోడ్లు",
+    "excel": "ఎక్సెల్ ఎక్సల్",
+    "explorer": "ఎక్స్ప్లోరర్",
     "song": "సాంగ్ సాంగ్స్ పాట పాటలు పాటల పాట్లు",
     "1": "మొదటి మొదటిది ఒకటో ఒకటి ఒకటవ",
     "2": "రెండో రెండవ రెండు రెండవది",
@@ -64,7 +68,7 @@ for canon, words in {
     "google": "గూగుల్",
     "whatsapp": "వాట్సాప్ వాట్సప్",
     "_andulo": "అందులో అందులోనే దానిలో",
-    "messages": "మెసేజెస్ మెసేజ్‌లు మెసేజ్లు మెసేజ్ మెసేజులు సందేశాలు సందేశం",
+    "messages": "మెసేజింగ్ మెసేజెస్ మెసేజ్‌లు మెసేజ్లు మెసేజ్ మెసేజులు సందేశాలు సందేశం",
     "notifications": "నోటిఫికేషన్స్ నోటిఫికేషన్లు నోటిఫికేషన్",
     "volume": "వాల్యూమ్ సౌండ్ శబ్దం",
     "_up": "పెంచు పెంచండి పెంచవా",
@@ -90,6 +94,11 @@ BIGRAMS = [
     (r"\bwhat is\b", "_q"), (r"\bwhat's\b", "_q"),
     (r"\blinked in\b", "linkedin"), (r"\bplay list\b", "playlist"),
     (r"లింక్డ్ ఇన్", "linkedin"),
+    (r"\bms edge\b", "edge"), (r"\bmicrosoft edge\b", "edge"),
+    (r"\bfile manager\b", "explorer"), (r"\bthis pc\b", "explorer"),
+    (r"\bmy computer\b", "explorer"), (r"\bvs code\b", "vscode"),
+    (r"\bvs gold\b", "vscode"), (r"\bvs kod\b", "vscode"),
+    (r"\bpower point\b", "powerpoint"), (r"\bnote pad\b", "notepad"),
 ]
 
 FILLER = set("""a an the to of in on at for is are me my please pls hey hi skydost now option
@@ -119,8 +128,15 @@ NUM_RE = re.compile(r"^(\d{1,3})(st|nd|rd|th|va|vadi|vo|o)?$")
 APP_WORDS: dict[str, str] = {}
 for _k in APPS:
     APP_WORDS[_k] = _k
-APP_WORDS.update({"krome": "chrome", "chromi": "chrome", "crome": "chrome", "chrom": "chrome", "calc": "calculator", "files": "explorer",
-                  "mspaint": "paint", "ppt": "powerpoint", "code": "vscode",
+APP_WORDS.update({"krome": "chrome", "chromi": "chrome", "crome": "chrome", "chrom": "chrome", "chorme": "chrome",
+                  "calc": "calculator", "calculater": "calculator", "files": "explorer", "filemanager": "explorer",
+                  "thispc": "explorer", "mycomputer": "explorer", "exploror": "explorer",
+                  "brev": "brave", "bravebrowser": "brave", "firefoxbrowser": "firefox", "firefx": "firefox", "mozilla": "firefox",
+                  "msedge": "edge", "microsoftedge": "edge",
+                  "mspaint": "paint", "ppt": "powerpoint", "powerpnt": "powerpoint",
+                  "msword": "word", "winword": "word", "msexcel": "excel",
+                  "taskmanager": "taskmgr", "commandprompt": "cmd", "visualstudio": "vscode", "vsgold": "vscode", "vskod": "vscode", "vscod": "vscode", "powerpint": "powerpoint",
+                  "spotfy": "spotify", "spottify": "spotify", "code": "vscode",
                   "notpad": "notepad", "nottepad": "notepad", "explore": "explorer"})
 SITE_WORDS: dict[str, str] = {k: k for k in SITES}
 SITE_WORDS.update({"cricbuz":"cricbuzz","cricbuzzz":"cricbuzz","circkbuzz":"cricbuzz",
@@ -159,6 +175,7 @@ def _clean(text: str) -> str:
     t = t.lower()
     t = re.sub(r"[.,!?;:()\[\]{}|\\/\"“”‘’`~^*+=<>]", " ", t)
     t = t.replace("-", " ").replace("_", " ")
+    t=re.sub(r'ఫైల్(?:ు)?\s*ఎక్స్\s*ప్లోరర్','file explorer',t)
     for pat, rep in BIGRAMS:
         t = re.sub(pat, f" {rep} ", t)
     return re.sub(r"\s+", " ", t).strip()
@@ -250,7 +267,7 @@ def clean_query(text: str) -> str:
         if t in _DAY:
             out.append(_DAY[t]); continue
         if t in _SHOW or t in ("search","chesi","chey","cheyyi","cheyi","please","pls",
-                               "ippudu","now","me","naaku","naku","kavali","want",
+                               "ani","ippudu","now","me","naaku","naku","kavali","want",
                                "mowa","bro","kanipistunna","kanipistundi"):
             continue
         if t in ROMAN and ROMAN[t].startswith("_"):
@@ -295,8 +312,8 @@ def _content(toks: list[str]) -> list[str]:
 
 
 def _draft_message(toks, site, ordn):
-    """send hi message to priya sharma | now send hi message to the 1st chat
-    | priya ki hi ani message pampu | priya sharma ki message pampu hi ani"""
+    """send hi message to abhiram tanna | now send hi message to the 1st chat
+    | abhiram ki hi ani message pampu | abhiram tanna ki message pampu hi ani"""
     words = [t for t in toks]
     plain = [t for t in words if not t.startswith("_")]
     if "message" not in plain and "msg" not in plain:
@@ -304,27 +321,19 @@ def _draft_message(toks, site, ordn):
     if not (set(plain) & {"send","pampu","pampandi","pampinchu","draft","write","type"} or "_put" in words):
         return None
     # Tanglish: ippudu 1st chat ki hi message ani send chey |
-    #           priya ki hi message ani send chey
+    #           abhiram ki hi message ani send chey
     if "ani" in plain and "ki" in plain and plain.index("ki") < plain.index("ani"):
         head = plain[:plain.index("ki")]
         mid = plain[plain.index("ki")+1:plain.index("ani")]
         text = " ".join(w for w in mid if w not in ("message","msg"))
         if ordn and any(w in ("chat","conversation") for w in head):
             return Intent("draft_message", {"name":"","n":ordn,
-                                            "text":text or "hi","site":site})
+                                            "text":text,"site":site})
         name = " ".join(w for w in head if w not in FILLER and w not in SITE_WORDS
                         and w not in ("chat","conversation"))
         if name and text:
             return Intent("draft_message", {"name":name.title(),"text":text,
                                             "site":site})
-    # Tanglish: <name> ki <text> ani message pampu
-    if "ani" in plain and "ki" in plain and plain.index("ki") < plain.index("ani"):
-        name = " ".join(plain[:plain.index("ki")])
-        text = " ".join(plain[plain.index("ani")+0:plain.index("ani")])  # placeholder
-        text = " ".join(plain[plain.index("ki")+1:plain.index("ani")])
-        name = " ".join(w for w in name.split() if w not in FILLER and w not in SITE_WORDS)
-        if name and text:
-            return Intent("draft_message", {"name":name.title(),"text":text,"site":site})
     # English: [now] send <text> message to [the] <nth chat|name>
     if "send" in plain or "draft" in plain or "write" in plain:
         try:
@@ -337,8 +346,17 @@ def _draft_message(toks, site, ordn):
         if rest and rest[0] == "to":
             rest = rest[1:]
         rest = [w for w in rest if w not in ("the","now")]
+        # Current/open chat phrases mean the already selected conversation,
+        # never a literal recipient named "in chat".
+        current_words=[w for w in rest if w not in ("the","a")]
+        current_chat = any(tuple(current_words[i:i+2]) in (("in","chat"),("this","chat"),
+                                                   ("current","chat"),("open","chat"),
+                                                   ("here","chat"))
+                           for i in range(max(0,len(current_words)-1))) or current_words in (["chat"],["conversation"])
+        if current_chat:
+            return Intent("draft_message", {"name":"","n":None,"text":text,"site":site})
         if ordn and any(w in ("chat","conversation","person","one") for w in rest):
-            return Intent("draft_message", {"name":"","n":ordn,"text":text or "hi","site":site})
+            return Intent("draft_message", {"name":"","n":ordn,"text":text,"site":site})
         name = " ".join(w for w in rest if w not in SITE_WORDS and w not in FILLER)
         if name:
             return Intent("draft_message", {"name":name.title(),"text":text,"site":site})
@@ -364,18 +382,49 @@ def _parse_tokens(toks: list[str]) -> Intent | None:
     imperative_open = bool(has & {"_open", "_close", "_play"})
 
     raw = " ".join(toks)
+    # --- RC7 universal/editor actions (any live app, catalog = shortcut)
+    from .universal import editor_action, parse_universal
+    _ea = editor_action(raw)
+    if _ea and (_ea.get("action") in ("editor_zoom", "editor_wrap")
+                or not (app and app not in ("notepad", "vscode", "word", "excel"))):
+        return Intent("universal", _ea)
+    _ua = parse_universal(raw)
+    if _ua:
+        return Intent("universal", _ua)
+    from .shortcuts import resolve_shortcut as _r_sc
+    _r_hit = _r_sc(raw)
+    if _r_hit and _r_hit.get("shortcut_id") not in (
+        "editor_select_all", "editor_copy", "editor_cut", "editor_paste",
+        "editor_undo", "editor_redo", "editor_save", "editor_find",
+        "browser_back", "browser_forward", "browser_reload", "browser_new_tab",
+        "browser_close_tab", "browser_next_tab", "browser_prev_tab", "key_refresh",
+        "window_maximize_key", "window_minimize_key",
+    ):
+        return Intent("universal", _r_hit)
     # --- RC4: Chrome profile by name, NEVER a LinkedIn person
     if "chrome" in has and "profile" in has:
         words = [t for t in toks if t not in ("_open","_do","chrome","profile","with","lo","lone","in","the","now")]
         words = [w for w in words if not w.startswith("_")]
         if words:
             return Intent("chrome_profile", {"name": " ".join(words).title()})
+    # --- RC6: Settings section navigation ("go to system option")
+    _sections = {"system": "system", "bluetooth": "bluetooth",
+                 "network": "network", "apps": "apps", "display": "display",
+                 "personalization": "personalization", "accounts": "accounts",
+                 "gaming": "gaming", "accessibility": "accessibility",
+                 "privacy": "privacy", "update": "windowsupdate"}
+    _sec = next((_sections[w] for w in toks if w in _sections), None)
+    if _sec and ("settings" in has or "option" in has or "go" in has
+                 or "section" in has) and "wifi" not in has:
+        return Intent("settings_section", {"section": _sec})
     # --- RC5: Windows Settings actions, never Google
     if "settings" in has and ("wifi" in has or "wi" in has):
         return Intent("settings_wifi", {"on": "off" not in has})
     if "wifi" in has and has & {"on","off","_do","_open"}:
         return Intent("settings_wifi", {"on": "off" not in has})
     # --- RC5: "3rd tab lo linkedin open chey" = tab N, then navigate site
+    if "tab" in has and "new" in has and site:
+        return Intent("tab_site", {"n": 0, "site": site, "new": True})
     if "tab" in has and ordn and site:
         return Intent("tab_site", {"n": ordn, "site": site})
     if "tab" in has and ordn and app:
@@ -400,6 +449,15 @@ def _parse_tokens(toks: list[str]) -> Intent | None:
     # --- RC4: close a site/tab (youtube close chey), not "which app?"
     if "_close" in has and site and app is None:
         return Intent("close_site", {"site": site})
+    # Messaging compound action: select first chat and type exact text, or
+    # type into the currently open chat. Keep it as a draft/approval flow.
+    compound = re.search(r"(?i)\b(?:click|open|select)\s+(?:on\s+)?(?:the\s+)?(?:1st|first|2nd|second|3rd|third)\s+chat\b.*?\btype\s+(.+)$", raw)
+    if compound:
+        nth = _ordinal(toks) or 1
+        return Intent("draft_message", {"name":"","n":nth,"text":compound.group(1).strip(),"site":site})
+    compound = re.search(r"(?i)\b(?:write|open)\s+(?:a\s+)?message\b.*?\btype\s+(.+)$", raw)
+    if compound:
+        return Intent("draft_message", {"name":"","n":None,"text":compound.group(1).strip(),"site":site})
     # --- RC4: draft/send message, many phrasings
     dm = _draft_message(toks, site, ordn)
     if dm:
@@ -459,7 +517,7 @@ def _parse_tokens(toks: list[str]) -> Intent | None:
                         if x not in ("profile",) and x not in SITE_WORDS)
         if name:
             return Intent("open_profile", {"name": name.title(), "site": site or "linkedin"})
-    # draft a message: "arun kumar ki hi bro ani message pampu"
+    # draft a message: "ravi kumar ki hi bro ani message pampu"
     if section == "messages" and ("ani" in toks or "message" in toks) and \
             has & {"_do", "_put", "pampu", "pampandi", "send", "chey"}:
         pass  # handled below after section check ordering guard
@@ -554,7 +612,7 @@ def _parse_tokens(toks: list[str]) -> Intent | None:
             txt=" ".join(words[:words.index("ani")])
         else:
             txt=" ".join(words[words.index("type")+1:]) if "type" in words else ""
-        if txt:
+        if txt and not (re.match(r"(?i)^(?:chesina|cheyyina|typed|already typed)\b", txt) and re.search(r"(?i)\b(?:select|copy|cut|delete|clear|undo|redo|format|bold)\b", txt)):
             return Intent("type_text", {"text":txt})
     # close
     if "_close" in has:
@@ -576,11 +634,80 @@ def _parse_tokens(toks: list[str]) -> Intent | None:
 def parse(text: str) -> tuple[Intent, list[str]]:
     if is_complaint(text):
         return Intent("complaint", {"text": text.strip()}), tokens(text)
+    from .shortcuts import parse_cmd_verb, resolve_shortcut
+    _cmdv = parse_cmd_verb(text)
+    if _cmdv is not None:
+        return Intent(_cmdv[0], _cmdv[1]), tokens(text)
+    from .targeting import command
+    from .person_flow import parse_request
+    if "_neg" not in tokens(text):
+        person_request=parse_request(text)
+        if person_request and person_request.text and person_request.mode!="invalid" and not re.search(r"(?i)\b(?:1st|2nd|3rd|first|second|third|[0-9]+th) chat\b",text):
+            name=person_request.name if person_request.mode=="named" else ""
+            if name.islower() and name.isascii() and all(part.isalpha() for part in name.split()):name=name.title()
+            return Intent("draft_message",dict(name=name,text=person_request.text,n=None,site=None)),tokens(text)
+        if person_request and person_request.mode=="named" and not person_request.text and re.search(r"(?i)(?:search chesi|సెర్చ్ చేసి) (?:chat|profile|చాట్|ప్రొఫైల్)",text):
+            return Intent("select_chat", {"name":person_request.name}),tokens(text)
+        extra=command(text)
+        if extra:return Intent(*extra),tokens(text)
+    if re.fullmatch(r"(?:open (?:the )?link|link (?:open|click)(?: chey(?:i)?)?|లింక్ ఓపెన్ చేయి)",text.strip().lower()):
+        return Intent("click",dict(target="",kind="link",ambiguous=True)),tokens(text)
+    _raw_s = (text or "").strip()
+    _raw_l = _raw_s.casefold().strip(" .!?")
+    # Close all windows / tabs
+    if re.fullmatch(r"(?:.*?,\s*)?(?:close all(?: windows| apps| open windows)?|anni(?: windows| apps| open windows)? close\s*(?:cheyy?i?|chesey|cheseyyi|cheyyandi)?|అన్నీ\s*(?:మూసెయ్|క్లోజ్\s*(?:చేయి|చెయ్|చేసేయ్)))(?:\s+(?:mowa|mava|bro|please))?", _raw_l):
+        return Intent("close_all", {"tabs_only": False}), tokens(text)
+    if re.fullmatch(r"(?:close all tabs|anni tabs close(?: cheyy?i?)?|అన్ని ట్యాబ్స్ (?:మూసెయ్|క్లోజ్ చేయి))", _raw_l):
+        return Intent("close_all", {"tabs_only": True}), tokens(text)
+    # Universal file / photo / video / PDF / document upload
+    _um = re.fullmatch(r"(?i)(?:(?:open\s+)?(whatsapp|linkedin|telegram|instagram|messenger|discord|slack|teams|gmail|chatgpt|claude|gemini|perplexity|deepseek|copilot|grok)\s+(?:lo|open chesi|terichi|on|in)?\s*)?(?:(.+?)\s+(?:ki|ku|కి|కు)\s+)?(?:(photo|image|pic|picture|video|pdf|document|doc|file|attachment|ఫోటో|వీడియో|పీడీఎఫ్|ఫైల్|డాక్యుమెంట్)(?:s)?\s+)?(?:upload|attach|అప్‌లోడ్|అప్లోడ్|అటాచ్)(?:\s+cheyy?i?|\s+చేయి|\s+చెయ్)?(?:\s+([A-Za-z0-9_. -]+\.[A-Za-z0-9]{2,6}))?(?:\s+from\s+(downloads|documents|desktop|pictures|videos))?[.!?]*", _raw_s)
+    _um2 = re.fullmatch(r"(?i)(?:upload|attach|send)\s+(?:a\s+|an\s+|the\s+)?(?:(photo|image|pic|picture|video|pdf|document|doc|file)\s+)?([A-Za-z0-9_. -]+\.[A-Za-z0-9]{2,6}|photo|image|pic|picture|video|pdf|document|doc|file)(?:\s+from\s+(downloads|documents|desktop|pictures|videos))?(?:\s+(?:in|on|to)\s+(whatsapp|linkedin|telegram|instagram|messenger|discord|slack|teams|gmail|chatgpt|claude|gemini|perplexity|deepseek|copilot|grok|[A-Za-z0-9 .]+))?[.!?]*", _raw_s)
+    if (_um and (_um[3] or _um[4])) or (_um2 and (re.search(r"\.[A-Za-z0-9]{2,6}$", _um2[2] or "") or (_um2[2] or "").lower() in ("photo","image","pic","picture","video","pdf","document","doc","file")) and not re.search(r"\bmessage\b", _raw_l)):
+        if _um and (_um[3] or _um[4]):
+            _raw_site, _who, _kind, _fname, _folder = _um.groups()
+        else:
+            _kind = _um2[1] or (_um2[2] if not re.search(r"\.[A-Za-z0-9]{2,6}$", _um2[2] or "") else "file")
+            _fname = _um2[2] if re.search(r"\.[A-Za-z0-9]{2,6}$", _um2[2] or "") else ""
+            _folder = _um2[3] or ""
+            _dest = (_um2[4] or "").strip()
+            _raw_site = _dest if _dest.lower() in SITE_WORDS else ""
+            _who = _dest if (_dest and not _raw_site) else ""
+        _kmap = {"ఫోటో":"photo","image":"photo","pic":"photo","picture":"photo","వీడియో":"video","పీడీఎఫ్":"pdf","pdf":"pdf","డాక్యుమెంట్":"document","doc":"document","document":"document","ఫైల్":"file"}
+        _ukind = _kmap.get((_kind or "file").lower(), (_kind or "file").lower())
+        return Intent("upload_file", {"media": _ukind, "filename": (_fname or "").strip(), "folder": (_folder or "").strip().lower(), "site": SITE_WORDS.get((_raw_site or "").lower(), None), "name": (_who or "").strip()}), tokens(text)
+    # Voice & Video call (WhatsApp / messengers)
+    _vc = re.fullmatch(r"(?i)(?:(?:(whatsapp|telegram|discord|messenger|teams|slack)\s+(?:lo|in|on|open chesi)\s+)?(?:(.+?)\s+(?:ki|ku|కి|కు)\s+)?)?(video|voice|audio|వీడియో|వాయిస్)\s*(?:call|కాల్)(?:\s+(?:cheyy?i?|chesi|చేయి|చెయ్))?(?:\s+(.+))?[.!?]*", _raw_s)
+    if _vc and "_neg" not in tokens(text):
+        _csite, _cwho1, _ckind, _cwho2 = _vc.groups()
+        _ctype = "video_call" if (_ckind or "").lower() in ("video", "వీడియో") else "voice_call"
+        _cname = (_cwho1 or _cwho2 or "").strip()
+        _cname = re.sub(r"(?i)^(?:to|cheyy?i?|chey)\s*", "", _cname).strip()
+        _cname = re.sub(r"(?i)\b(?:mowa|mava|bro|please|ippudu|cheyy?i?|chey|mama)\b", "", _cname).strip()
+        return Intent(_ctype, {"name": _cname, "site": SITE_WORDS.get((_csite or "").lower(), None)}), tokens(text)
+    _sc = re.fullmatch(r"(?i)(?:(whatsapp|telegram|discord|messenger|teams|slack)\s+(?:lo|in|on)\s+)?call\s+([A-Za-z\u0c00-\u0c7f][A-Za-z0-9.\u0c00-\u0c7f \x27-]{1,40})[.!?]*", _raw_s)
+    if _sc and "_neg" not in tokens(text) and not re.search(r"(?i)\b(?:me|it|him|her|back|history)\b", _sc[2]):
+        return Intent("voice_call", {"name": _sc[2].strip(), "site": SITE_WORDS.get((_sc[1] or "").lower(), None)}), tokens(text)
+    # Telugu sequential connector: "chrome close chesi brave lo whatsapp open chey"
+    if "_neg" not in tokens(text) and not re.search(r"(?i)\b(?:message|msg|sandesam|మెసేజ్|సందేశం)\b", _raw_l):
+        _ch = re.fullmatch(r"(?i)(.+?\s+(?:close|open|minimize|maximize|restore|search))\s+(?:chesi|చేసి)\s+(.+)", _raw_s)
+        if not _ch:
+            _ch = re.fullmatch(r"(?i)(.+?)\s+(?:terichi|తెరిచి)\s+(.+)", _raw_s)
+            if _ch:
+                _p1, _p2 = _ch[1].strip() + " open chey", _ch[2].strip()
+            else:
+                _p1 = _p2 = ""
+        else:
+            _p1, _p2 = _ch[1].strip() + " chey", _ch[2].strip()
+        if _p1 and _p2:
+            _s1, _s2 = parse(_p1)[0], parse(_p2)[0]
+            _ok_seq = {"open_app","open_site","close","close_site","close_all","caption","volume","scroll","tab","tab_site","section","settings_section","settings_wifi","search","site_search","play","click","universal","sequence","voice_call","video_call","upload_file","open_chat","type_text"}
+            if _s1.kind in _ok_seq and _s2.kind in _ok_seq and not _s1.negated and not _s2.negated:
+                return Intent("sequence", {"steps": [_p1, _p2]}), tokens(text)
     # voice mishears of "chrome" in an open command: from/crom/krom open chey
     _w = _clean(text).split()
-    if _w and _w[0] in ("from","crom","krom","krome","chrom") and \
+    if _w and _w[0] in ("crom","krom","krome","chrom") and \
             any(w in ("open","teruvu","teravu") for w in _w[1:]):
-        return Intent("open_app", {"app": "chrome", "misheard": _w[0]}), tokens(text)
+        return Intent("open_app", {"app": "chrome"}), tokens(text)
     # "open circkbuzz and check the live score": stay ON the site, never
     # turn the second half into a Google search.
     _m = re.match(r"^(?:open\s+)?(\w+)\s+and\s+(?:check|show|chudu|chupi)\s+"
@@ -590,7 +717,19 @@ def parse(text: str) -> tuple[Intent, list[str]]:
         target = clean_query(_m.group(2)) or _m.group(2)
         return Intent("sequence", {"steps": [f"open {site}",
                                              f"open {target}"]}), tokens(text)
-    # multi-step: "open cricbuzz and open the india matches"
+    raw_low = (text or "").strip().lower()
+    _no_split = re.search(r"\b(?:message|msg|type|write|dictate|send|draft|sandesam|hotkey|press_key|click_name|web_search)\b|మెసేజ్|సందేశం|టైప్|రాయి", raw_low)
+    if not _no_split:
+        _ACTION_KINDS = {
+            "open_app", "open_site", "close", "close_site", "caption", "volume",
+            "scroll", "tab", "tab_site", "section", "settings_section",
+            "settings_wifi", "search", "site_search", "play", "click", "universal", "close_all", "voice_call", "video_call", "upload_file", "open_chat",
+        }
+        raw_parts = [p.strip(" .!?") for p in re.split(r"\s*(?:,|;|\.\s+|\bthen\b|\btaruvata\b|\btarvata\b|\band\b)\s*", text.strip(), flags=re.I) if p.strip(" .!?")]
+        if len(raw_parts) >= 2:
+            sub = [parse(p)[0] for p in raw_parts]
+            if all(i.kind in _ACTION_KINDS and not i.negated for i in sub):
+                return Intent("sequence", {"steps": raw_parts}), tokens(text)
     cleaned = _clean(text)
     if " and " in cleaned and "message" not in cleaned:
         parts = [p.strip() for p in cleaned.split(" and ") if p.strip()]
@@ -608,6 +747,12 @@ def parse(text: str) -> tuple[Intent, list[str]]:
             intent = _parse_tokens(work2)
             if intent:
                 work = work2
+    if intent is not None and intent.kind == "section" and intent.args.get("section") == "messages" and re.search(r"(?i)\b(?:chatgpt|claude|gemini|perplexity|deepseek|copilot|grok|muse)\b", text) and re.search(r"(?i)(?:open\s*chesi|open\s*చేసి|ఓపెన్\s*చేసి|తెరిచి)", text):
+        intent = Intent("ai_prompt", {"site": intent.args.get("site"), "prompt": ""})
+    if intent is None and not negated:
+        _sc_fb = resolve_shortcut(text)
+        if _sc_fb is not None:
+            intent = Intent("universal", _sc_fb)
     if intent is None:
         intent = Intent("chat", {"text": text.strip()})
     if negated:
@@ -615,6 +760,13 @@ def parse(text: str) -> tuple[Intent, list[str]]:
             intent = Intent("cancel")
         else:
             intent.negated = True
+    if intent.kind=="draft_message":
+        body=re.search(r"(?i)\b(?:send|draft|write)\s+(.+?)\s+(?:message|msg)\s+to\b",text)
+        if not body:body=re.search(r"(?i)\bki\s+(.+?)(?:\s+message)?\s+ani\b",text)
+        if body:intent.args["text"]=body.group(1).strip()
+    if intent.kind=="type_text":
+        body=re.fullmatch(r"(?i)type\s+(.+)",text.strip())
+        if body:intent.args["text"]=body.group(1)
     return intent, toks
 
 
@@ -640,6 +792,6 @@ def describe(intent: Intent) -> str:
     if k == "chrome_profile":
         return f"open Chrome with {a.get('name','that')} profile"
     if k in ("open_any","click","tab","tab_site","settings_wifi","complaint",
-             "close_site","type_text","sequence"):
+             "close_site","type_text","sequence","pointer_click","window_focus","choose_number"):
         return "do that"
     return "do that"

@@ -38,8 +38,6 @@ class Rig:
         self.fake = fake or FakePlatform()
         self.stt = FakeSTT()
         self.prefs = Prefs(self.tmp + "/s.json")
-        # Simulated user picked their signed-in profile in Settings.
-        self.prefs.set("rc3_chrome_profile", "Profile 1")
         self.llm = llm or FakeLLM(ANSWERS)
         if hasattr(self.llm, "platform"):
             pass
@@ -112,7 +110,7 @@ def sequence(g: Gate, voice: bool, texts: dict, title: str):
     v0 = f.volume
     c("volume", DONE, contains="volume")
     g.check("volume really increased", f.volume > v0, f"{v0}->{f.volume}")
-    c("java", DONE, contains="java")
+    c("java", DONE, contains="జావా ఒక ప్రోగ్రామింగ్ భాష" if texts["java"].startswith("జావా") else "java")
     launches = len(f.launches); keys = len(f.keystrokes); vol = f.volume
     c("negated", DONE, contains="will not")
     g.check("negated command ran NOTHING (no launch, no typing, no volume change)",
@@ -203,8 +201,8 @@ def run_gate() -> int:
     g.cmd(rig, "linkedin open chey", DONE, contains="messages")
     g.check("the answer 'linkedin' completed the pending 'messages' request",
             "linkedin.com/messaging" in rig.fake.tabs[rig.fake.active]["url"])
-    g.cmd(rig, "close chrome", QUESTION, contains="close chrome")
-    g.cmd(rig, "yes", DONE, contains="closed")
+    g.cmd(rig, "close chrome", DONE, contains="closed")
+    g.check("Close used title bar",rig.fake.clicked[-1:]==["Close"])
 
     print("\n=== OFFLINE / NO KEY: local knowledge, honest failure otherwise")
     rig = Rig(llm=FakeLLM(up=False))
@@ -258,8 +256,8 @@ def run_gate() -> int:
     g.cmd(rig, "andulo messages open chey", DONE, contains="messages")
     g.cmd(rig, "Telugu songs play chey", DONE, contains="playing")
     g.cmd(rig, "third song pettu", DONE, contains="result 3")
-    g.cmd(rig, "chrome close chey", QUESTION, contains="close chrome")
-    g.cmd(rig, "yes", DONE, contains="closed")
+    g.cmd(rig, "chrome close chey", DONE, contains="closed")
+    g.check("Close used title bar",rig.fake.clicked[-1:]==["Close"])
     g.check("Chrome really closed", not f.chrome_running())
     launches = len(f.launches)
     g.cmd(rig, "Chrome open cheyaku", DONE, contains="will not")
@@ -299,7 +297,7 @@ def run_gate() -> int:
     print("\n=== RC3: signin + draft message with approval")
     rig = Rig(); f = rig.fake
     g.cmd(rig, "linkedin signin chey", DONE, contains="signed in")
-    g.cmd(rig, "arun kumar ki hi bro ani message pampu", QUESTION, contains="ready to send")
+    g.cmd(rig, "ravi kumar ki hi bro ani message pampu", QUESTION, contains="yes or no")
     g.check("draft typed, not sent yet", any("hi bro" in x for x in f.typed))
     g.cmd(rig, "yes", DONE, contains="sent")
     g.cmd(rig, "kinda scroll chey", DONE, contains="scrolled")
@@ -337,10 +335,10 @@ def run_gate() -> int:
                          describe_screen, find_element, linkedin_state,
                          parse_local_state)
     profs = parse_local_state({"profile": {"info_cache": {
-        "Default": {"name": "Alex Personal", "user_name": "alex.personal@example.com"},
+        "Default": {"name": "user", "user_name": "user@example.com"},
         "Profile 1": {"name": "Alex", "user_name": "alex@example.com"}}}})
     g.check("Local State parsed + Alex profile chosen",
-            choose_profile(profs, preferred="Profile 1").directory == "Profile 1")
+            choose_profile(profs, want_name="alex").directory == "Profile 1")
     g.check("saved profile preference wins",
             choose_profile(profs, preferred="Default").directory == "Default")
     login = ScreenState(app="chrome.exe", tab_title="LinkedIn Login, Sign in",
@@ -369,7 +367,9 @@ def run_gate() -> int:
             f.tabs[f.active]["url"])
     g.cmd(rig, "open the cricbuzz", DONE, contains="cricbuzz")
     g.cmd(rig, "ninna crciket match score chudu", DONE, contains="yesterday cricket")
-    g.cmd(rig, "open ayina chrome lo cricbuzz link open chey", DONE, contains="cricbuzz")
+    g.cmd(rig, "open ayina chrome lo cricbuzz link open chey", QUESTION, contains="1 to 2")
+    g.check("duplicate links wait for a choice", "google.com/search" in f.tabs[f.active]["url"])
+    g.cmd(rig,"1",DONE)
     g.check("cricbuzz link clicked in current results",
             "cricbuzz.com" in f.tabs[f.active]["url"], f.tabs[f.active]["url"])
     g.cmd(rig, "ninna crciket score search chesi chupi", DONE, contains="yesterday cricket score")
@@ -402,14 +402,16 @@ def run_gate() -> int:
     rig = Rig(); f = rig.fake
     g.cmd(rig, "open linkedin", DONE, contains="linkedin")
     g.cmd(rig, "open messaging option", DONE, contains="messages")
-    g.cmd(rig, "now send hi message to the 1st chat", QUESTION, contains="priya sharma")
+    g.cmd(rig, "now send hi message to the 1st chat", QUESTION, contains="abhiram tanna")
     g.check("draft typed in box, not sent", f.compose_text == "hi" and not f.sent_messages)
-    g.cmd(rig, "yes", DONE, contains="sent to priya")
-    g.check("message sent + box cleared", f.sent_messages[-1]["text"] == "hi"
+    g.cmd(rig, "yes", DONE, contains="sent to abhiram")
+    g.check("message sent + box cleared", bool(f.sent_messages) and f.sent_messages[-1]["text"] == "hi"
             and f.compose_text == "")
-    g.cmd(rig, "send hi message to priya sharma", QUESTION, contains="ready to send")
+    g.cmd(rig, "send hi message to abhiram tanna", QUESTION, contains="yes or no")
     g.cmd(rig, "yes", DONE, contains="sent")
-    g.cmd(rig, "priya ki hello ani message pampu", QUESTION, contains="hello")
+    g.cmd(rig, "abhiram ki hello ani message pampu", FAILED, contains="exact name")
+    g.check("partial name did not select a person or draft",not f.compose_text and not getattr(rig.session,"person_pending",None))
+    g.cmd(rig, "abhiram tanna ki hello ani message pampu", QUESTION, contains="hello")
     g.cmd(rig, "no", DONE, contains="cancelled")
     g.check("no Google search for Send hijack",
             "google.com/search" not in f.tabs[f.active]["url"], f.tabs[f.active]["url"])
@@ -446,7 +448,10 @@ def run_gate() -> int:
     g.cmd(rig, "ee page lo kindha unna video play chey", DONE)
     g.cmd(rig, "settings lo wifi on chey", DONE, contains="wi-fi")
     g.check("wifi toggled in Settings", f.wifi_on is True)
-    g.cmd(rig, "open xyzapp", DONE)   # unknown: domain/search fallback, never bare unknown
+    current=f.focused_app
+    g.cmd(rig,"open xyzapp",QUESTION,contains="shall i open chrome")
+    g.check("No silent switch from Settings",current==f.focused_app)
+    g.cmd(rig,"yes",QUESTION,contains="which link")
     g.cmd(rig, "adi click chey", DONE, contains="clicked")
     # planner failure fail-closed: no llm, gibberish imperative on empty screen
     rig2 = Rig(llm=FakeLLM(up=False))
@@ -456,14 +461,11 @@ def run_gate() -> int:
 
     print("\n=== RC5 FIXES: exact RC4 screenshot failures (typed + voice)")
     rig = Rig(); f = rig.fake
-    g.cmd(rig, "from open chey", DONE, voice=True, contains="chrome")
-    g.check("voice mishear 'from' opened Chrome, not a From site",
-            "from.com" not in f.tabs[f.active]["url"], f.tabs[f.active]["url"])
-    launches = len(f.launches)
-    g.cmd(rig, "xyzqq open chey", QUESTION, voice=True, contains="did you mean chrome")
-    g.check("unknown voice site confirmed, nothing launched",
-            len(f.launches) == launches)
-    g.cmd(rig, "no", DONE, contains="cancelled")
+    g.cmd(rig, "from open chey", QUESTION, voice=True, contains="which")
+    g.check("ambiguous app did not launch or navigate",not f.launches and not f.tabs)
+    g.cmd(rig, "xyzqq open chey", QUESTION, voice=True, contains="which")
+    g.check("unknown voice app did not run",not f.launches and not f.tabs)
+    g.cmd(rig, "open Chrome", DONE, contains="chrome")
     g.cmd(rig, "ninna cricket score chuupi", DONE, contains="yesterday cricket score")
     g.check("chuupi stripped from query",
             "chuupi" not in f.tabs[f.active]["url"]
@@ -491,17 +493,17 @@ def run_gate() -> int:
             f"tabs={len(f.tabs)} url={f.tabs[f.active]['url']}")
     g.cmd(rig, "open messaging option", DONE, contains="messages")
     g.cmd(rig, "ippudu 1st chat ki hi message ani send chey", QUESTION,
-          contains="priya sharma")
+          contains="abhiram tanna")
     g.check("draft in message box, not search/address bar",
             f.compose_text == "hi" and not f.search_focus
             and not f.address_focus and f.dom_typed_into
             and "message" in f.dom_typed_into[-1].lower(),
             f"compose={f.compose_text!r} typed_into={f.dom_typed_into}")
-    g.cmd(rig, "yes", DONE, contains="sent to priya")
+    g.cmd(rig, "yes", DONE, contains="sent to abhiram")
     g.cmd(rig, "now send hi message to the 1st chat", QUESTION,
-          contains="priya sharma")
+          contains="abhiram tanna")
     g.cmd(rig, "yes", DONE, contains="sent")
-    g.cmd(rig, "send hi message to priya sharma", QUESTION, contains="ready to send")
+    g.cmd(rig, "send hi message to abhiram tanna", QUESTION, contains="yes or no")
     g.check("hi not typed into messaging search box",
             f.compose_text == "hi" and not f.search_focus)
     g.cmd(rig, "yes", DONE, contains="sent")
@@ -515,20 +517,277 @@ def run_gate() -> int:
             and "avvaledu" not in f.tabs[f.active]["url"])
     g.cmd(rig, "work avvatledu mowa", QUESTION, contains="sorry")
 
-    print("\n=== RC5 APP-FIRST: desktop app wins, else web")
+    print("\n=== RC5 APP-FIRST: desktop app wins, else web (including messaging apps)")
     rig = Rig(); f = rig.fake
     f.installed_apps = {"LinkedIn": "shell:AppsFolder\\LinkedIn_1",
-                        "WhatsApp": "C:\\fake\\WhatsApp.exe"}
-    g.cmd(rig, "open linkedin", DONE, contains="desktop app")
-    g.check("LinkedIn desktop launched, no web tab",
-            bool(f.launched_installed) and not f.tabs)
-    g.cmd(rig, "open whatsapp", DONE, contains="desktop app")
+                        "WhatsApp": "C:\\fake\\WhatsApp.exe",
+                        "GitHub": "C:\\fake\\GitHub.exe"}
+    g.cmd(rig, "open github", DONE, contains="desktop app")
+    g.check("GitHub desktop launched (app-first)", bool(f.launched_installed))
+    g.cmd(rig, "open linkedin", DONE, contains="linkedin")
+    g.check("Installed LinkedIn stays on desktop", f.desktop_site=="linkedin" and not f.tabs)
+    g.cmd(rig, "open whatsapp", DONE, contains="whatsapp")
+    g.check("Installed WhatsApp stays on desktop", f.desktop_site=="whatsapp" and not f.tabs)
     rig2 = Rig(); f2 = rig2.fake
     g.cmd(rig2, "open whatsapp", DONE, contains="whatsapp")
     g.check("no desktop WhatsApp -> WhatsApp Web",
             "web.whatsapp.com" in f2.tabs[f2.active]["url"],
             f2.tabs[f2.active]["url"])
     g.cmd(rig2, "open the 1st link", DONE, voice=True, contains="clicked")
+
+
+    print("\n=== RC6 LIVEFIX: exact RC5 log sequence (typed + voice)")
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "Chrome open chey", DONE, contains="chrome", limit=8)
+    g.cmd(rig, "ninna cricket score chuupi", DONE,
+          contains="yesterday cricket score", limit=8)
+    # CDP off (hand-started Chrome): preserve search tab across relaunch
+    f.cdp_on = False
+    rig.asst._cdp_ready = False
+    r = g.cmd(rig, "open the first link", DONE, contains="clicked", limit=8)
+    g.check("CDP unavailable: search tab retained without restart, 1st result Cricbuzz (no Wallsflow/New Tab)",
+            "cricbuzz.com" in f.tabs[f.active]["url"] and f.cdp_restarts == 0,
+            f"url={f.tabs[f.active]['url']} restarts={f.cdp_restarts}")
+    f.cdp_on = True
+    g.cmd(rig, "open crickbuzz", DONE, contains="cricbuzz", limit=8)
+    g.cmd(rig, "ninna cricket score chuupi", DONE, limit=8)
+    t0 = time.monotonic()
+    g.cmd(rig, "click the 1st link", DONE, contains="clicked", limit=8)
+    g.check("1st link = first Google result, not Skip to main content",
+            "cricbuzz.com" in f.tabs[f.active]["url"]
+            and "Skip to main content" not in f.clicked[-1:],
+            f"url={f.tabs[f.active]['url']} clicked={f.clicked[-2:]}")
+    g.check("page action fast (<8s simulated budget)",
+            time.monotonic() - t0 < 8)
+    g.cmd(rig, "open circkbuzz and check the live score", DONE,
+          contains="cricbuzz", limit=8)
+    g.cmd(rig, "cricbuzz lo india match score chudu", DONE, contains="india",
+          limit=8)
+    g.check("site-context India match on Cricbuzz, never Google",
+            "cricbuzz.com" in f.tabs[f.active]["url"]
+            and "google.com/search" not in f.tabs[f.active]["url"],
+            f.tabs[f.active]["url"])
+    g.cmd(rig, "scorecard open chey", DONE, contains="scorecard", limit=8)
+    g.cmd(rig, "new tab lo linkedin open chey", DONE, contains="linkedin",
+          limit=8)
+    g.check("new tab + LinkedIn navigated signed-in",
+            "linkedin.com" in f.tabs[f.active]["url"], f.tabs[f.active]["url"])
+    g.cmd(rig, "linkedin open chey", DONE, contains="linkedin", limit=8)
+    g.cmd(rig, "open messaging option", DONE, contains="messages", limit=8)
+    g.cmd(rig, "open message option", DONE, contains="messages", limit=8)
+    g.cmd(rig, "ippudu 1st chat ki hi message ani send chey", QUESTION,
+          contains="abhiram tanna", limit=8)
+    g.check("1st chat = Abhiram (not nav Home), draft in message box via CDP",
+            f.thread_open == "Abhiram Tanna" and f.compose_text == "hi"
+            and f.dom_typed_into and "message" in f.dom_typed_into[-1].lower(),
+            f"thread={f.thread_open} compose={f.compose_text!r}")
+    g.cmd(rig, "yes", DONE, contains="sent to abhiram", limit=8)
+    g.cmd(rig, "send hi message to abhiram tanna", QUESTION,
+          contains="yes or no", limit=8)
+    g.cmd(rig, "yes", DONE, contains="sent", limit=8)
+    g.cmd(rig, "settings lo wifi on chey", DONE, contains="wi-fi", limit=8)
+    g.cmd(rig, "settings open chey", DONE, contains="settings", limit=8)
+    g.cmd(rig, "go to system option", DONE, contains="system", limit=8)
+    g.check("Settings System section opened, no chat refusal",
+            f.settings_section in ("system", "System"), f.settings_section)
+    recs = rig.diag.recent(30)
+    g.check("diagnostics log source=cdp + element count",
+            any(s["step"] == "screen_source" and "source=cdp" in str(s.get("note", ""))
+                for r in recs for s in r["steps"]))
+    print("\n=== RC6: same key sequence, simulated voice")
+    rig = Rig(); f = rig.fake
+    for text, exp in [("Chrome open chey", DONE),
+                      ("ninna cricket score chuupi", DONE),
+                      ("click the 1st link", DONE),
+                      ("open messaging option", DONE)]:
+        # messaging needs linkedin context first in voice rig
+        if text == "open messaging option":
+            g.cmd(rig, "linkedin open chey", DONE, voice=True, limit=8)
+        g.cmd(rig, text, exp, voice=True, limit=8)
+
+    print("\n=== RC6: CDP target selection + link ranking pure logic")
+    from .cdp import CDP
+    from .screen import Element, rank_links, conversation_elements
+    pages = [{"title": "New Tab", "url": "chrome://newtab/", "type": "page"},
+             {"title": "Extensions - Wallsflow", "url": "chrome://extensions/?id=x",
+              "type": "page"},
+             {"title": "cricbuzz - Google Search",
+              "url": "https://www.google.com/search?q=cricbuzz", "type": "page"}]
+    cdp = CDP(9222); cdp.targets = lambda timeout=1.0: list(pages)
+    tgt = cdp.active_target("cricbuzz - Google Search - Google Chrome")
+    g.check("active target = foreground search tab, never New Tab/extension",
+            tgt["url"].startswith("https://www.google.com/search"), str(tgt))
+    els = [Element("Skip to main content", "Link", meta={"nav": True}),
+           Element("All", "Link", meta={"nav": True}),
+           Element("Cricbuzz Live", "Link",
+                   meta={"href": "https://www.cricbuzz.com/", "main_result": True}),
+           Element("ESPN", "Link",
+                   meta={"href": "https://www.espncricinfo.com/", "main_result": True})]
+    ranked = rank_links(els, "https://www.google.com/search?q=cricbuzz")
+    g.check("Google 1st link = first main result",
+            ranked and ranked[0].label() == "Cricbuzz Live", str([e.label() for e in ranked]))
+    chats = conversation_elements([
+        Element("new feed updates notifications Home", "Link", meta={"nav": True}),
+        Element("Abhiram Tanna", "ListItem", meta={"kind": "chat"})])
+    g.check("1st chat excludes nav Home",
+            len(chats) == 1 and chats[0].label() == "Abhiram Tanna")
+
+
+    print("\n=== RC6 CONTEXT LOCK + VISIBLE POINTER")
+    rig = Rig(); f = rig.fake
+    f.desktop_site = "linkedin"; f.focused_app = "linkedin.exe"
+    rig.asst.monitor.refresh(elements=True)
+    g.check("Live line shows desktop surface",
+            "LinkedIn (desktop app)" in rig.asst.monitor.context_line(),
+            rig.asst.monitor.context_line())
+    tabs_before = len(f.tabs)
+    f.pointer_moves.clear()
+    g.cmd(rig, "messages open chey", DONE, contains="desktop app", limit=8)
+    g.check("LinkedIn desktop live -> messages inside desktop, no Chrome",
+            f.desktop_messages and len(f.tabs) == tabs_before
+            and not any("linkedin.com/messaging" in x.get("url", "") for x in f.tabs))
+    g.cmd(rig, "send hi message to abhiram tanna", QUESTION,
+          contains="yes or no", limit=8)
+    labels = [x[0] for x in f.pointer_moves]
+    g.check("pointer Messaging -> search -> chat -> message box in order, exact draft",
+            labels == ["Messaging", "Search messages", "Abhiram Tanna", "Write a message"]
+            and f.compose_text == "hi", str(labels))
+    g.cmd(rig, "yes", DONE, contains="sent to abhiram", limit=8)
+    g.check("sent inside desktop, still no Chrome tab",
+            bool(f.sent_messages) and f.sent_messages[-1]["text"] == "hi" and len(f.tabs) == tabs_before)
+    # Chrome LinkedIn live -> stays tab
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "linkedin open chey", DONE, limit=8)
+    rig.asst.monitor.refresh(elements=True)
+    g.check("Live line shows Chrome tab surface",
+            "LinkedIn (Chrome tab)" in rig.asst.monitor.context_line(),
+            rig.asst.monitor.context_line())
+    g.cmd(rig, "messages open chey", DONE, contains="messages", limit=8)
+    g.check("Chrome LinkedIn live -> messaging in that tab",
+            "linkedin.com/messaging" in f.tabs[f.active]["url"])
+    # app-live settings -> app settings
+    rig = Rig(); f = rig.fake
+    f.desktop_site = "linkedin"; f.focused_app = "linkedin.exe"
+    g.cmd(rig, "settings open chey", DONE, contains="settings is open", limit=8)
+    g.check("app live + settings -> app settings, not Windows Settings",
+            f.settings_section == "app-settings" and not f.settings_page)
+    # ambiguous: live app without Settings element -> ask app vs desktop
+    rig = Rig(); f = rig.fake
+    f.focused_app = "code.exe"; f.procs.add("code.exe")
+    rig.asst.s.last_app = "vscode"
+    g.cmd(rig, "settings open chey", QUESTION, contains="app settings or Windows settings",
+          limit=8)
+    g.cmd(rig, "desktop", DONE, contains="settings", limit=8)
+    g.check("ambiguous settings followed desktop reply + remembered",
+            rig.asst.s.settings_choice == "desktop")
+    # impossible in app -> ask switch, no silent Chrome
+    rig = Rig(); f = rig.fake
+    f.desktop_site = "linkedin"; f.focused_app = "linkedin.exe"
+    f.desktop_messages = True
+    g.cmd(rig, "send hi message to zzzunknownperson", FAILED,
+          contains="exact name", limit=8)
+    g.check("missing exact contact stays in desktop, no Chrome navigation",
+            not f.tabs)
+    g.check("no pending browser switch or send",not rig.asst.s.pending and not f.sent_messages)
+
+
+    print("\n=== RC7 UNIVERSAL: any live app/browser, not only examples ===")
+    # Brave live: search + 1st link stay Brave, Chrome untouched
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "brave open chey", DONE, contains="brave", limit=8)
+    g.cmd(rig, "ninna cricket score chuupi", DONE, contains="brave tab", limit=8)
+    g.cmd(rig, "click the 1st link", DONE, contains="clicked", limit=8)
+    g.check("Brave live: 1st link in Brave, no Chrome tab",
+            "cricbuzz.com" in f.browsers["brave"]["tabs"][0]["url"] and not f.tabs)
+    rig.asst.monitor.refresh(elements=True)
+    g.check("Live line shows Brave surface",
+            "Brave" in rig.asst.monitor.context_line(),
+            rig.asst.monitor.context_line())
+    # Edge live: LinkedIn + messaging stay Edge
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "edge open chey", DONE, contains="edge", limit=8)
+    g.cmd(rig, "linkedin open chey", DONE, contains="edge tab", limit=8)
+    g.cmd(rig, "open messaging option", DONE, contains="edge tab", limit=8)
+    g.cmd(rig, "send hi message to abhiram tanna", QUESTION, contains="yes or no", limit=8)
+    g.cmd(rig, "yes", DONE, contains="sent to abhiram", limit=8)
+    g.check("Edge live messaging sent in Edge, no Chrome",
+            f.sent_messages and not f.tabs and f.focused_app == "msedge.exe")
+    # Firefox live: search + link via UIA/keyboard model, stays Firefox
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "firefox open chey", DONE, contains="firefox", limit=8)
+    g.cmd(rig, "ninna cricket score chuupi", DONE, contains="firefox tab", limit=8)
+    g.cmd(rig, "click the 1st link", DONE, contains="clicked", limit=8)
+    g.check("Firefox live link stays Firefox",
+            "cricbuzz.com" in f.browsers["firefox"]["tabs"][0]["url"] and not f.tabs)
+    # Notepad live: type/save/find/replace/select/copy/new/wrap/zoom inside
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "notepad open chey", DONE, contains="notepad", limit=8)
+    g.cmd(rig, "hello mowa ani type chey", DONE, contains="notepad", limit=8)
+    g.check("typed exact text in Notepad doc", f.doc_text == "hello mowa", f.doc_text)
+    g.cmd(rig, "save chey", QUESTION, contains="untitled", limit=8)
+    g.cmd(rig, "save as notes.txt chey", DONE, contains="notes.txt", limit=8)
+    g.cmd(rig, "find hello chey", DONE, contains="found", limit=8)
+    g.cmd(rig, "replace mowa with bro chey", DONE, contains="replaced", limit=8)
+    g.check("replace verified in doc", f.doc_text == "hello bro", f.doc_text)
+    g.cmd(rig, "select all chey", DONE, contains="selected", limit=8)
+    g.cmd(rig, "copy chey", DONE, contains="copied", limit=8)
+    g.cmd(rig, "word wrap on chey", DONE, contains="wrap", limit=8)
+    g.cmd(rig, "zoom in chey", DONE, contains="zoom", limit=8)
+    # unavailable in live app -> ask, no silent switch; vaddu stays
+    g.cmd(rig, "1st link click chey", QUESTION, contains="not available in notepad", limit=8)
+    g.cmd(rig, "vaddu", DONE, contains="staying", limit=8)
+    g.check("ask-before-switch: nothing switched on vaddu",
+            f.focused_app == "notepad.exe" and not f.tabs)
+    # named other app switches directly (allowed)
+    g.cmd(rig, "youtube open chey", DONE, contains="youtube", limit=8)
+    # ask -> avunu switches and runs
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "chrome open chey", DONE, limit=8)
+    g.cmd(rig, "ninna cricket score chuupi", DONE, limit=8)
+    g.cmd(rig, "notepad open chey", DONE, limit=8)
+    g.cmd(rig, "1st link click chey", QUESTION, contains="shall i open chrome", limit=8)
+    g.cmd(rig, "avunu", DONE, contains="clicked", limit=8)
+    # Apps NOT named by user examples: Paint/Calculator/Word/Explorer/
+    # Spotify/Zoom/unknown generic window via UIA primitives
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "paint open chey", DONE, contains="paint", limit=8)
+    g.cmd(rig, "rectangle draw chey", DONE, contains="drew", limit=8)
+    g.check("Paint draw verified", "rectangle" in f.generic["mspaint.exe"]["state"]["shapes"])
+    g.cmd(rig, "calculator open chey", DONE, contains="calculator", limit=8)
+    g.cmd(rig, "25 plus 17 calculate chey", DONE, contains="42", limit=8)
+    g.cmd(rig, "word open chey", DONE, contains="word", limit=8)
+    g.cmd(rig, "hello ani type chey", DONE, contains="typed", limit=8)
+    g.cmd(rig, "bold chey", DONE, contains="bold", limit=8)
+    g.check("Word type+format verified",
+            f.generic["winword.exe"]["state"]["text"] == "hello"
+            and f.generic["winword.exe"]["state"]["bold"] is True)
+    g.cmd(rig, "explorer open chey", DONE, contains="explorer", limit=8)
+    g.cmd(rig, "rename report.txt to final.txt", DONE, contains="renamed", limit=8)
+    g.cmd(rig, "copy final.txt to Documents", DONE, contains="copied", limit=8)
+    g.check("Explorer rename+copy verified",
+            "final.txt" in f.generic["explorer.exe"]["state"]["files"]
+            and f.generic["explorer.exe"]["state"]["copied"])
+    g.cmd(rig, "spotify open chey", DONE, contains="spotify", limit=8)
+    g.cmd(rig, "spotify music pause chey", DONE, contains="media", limit=8)
+    g.cmd(rig, "zoom open chey", DONE, contains="zoom", limit=8)
+    g.cmd(rig, "mute chey", DONE, contains="meeting mute", limit=8)
+    g.cmd(rig, "join meeting chey", DONE, contains="join", limit=8)
+    g.check("Zoom mute+join verified",
+            f.generic["zoom.exe"]["state"]["muted"] is True
+            and f.generic["zoom.exe"]["state"]["joined"] is True)
+    f.installed_apps = {"Acme Studio": r"C:\fake\unknownapp.exe"}
+    g.cmd(rig, "open acme studio", DONE, contains="desktop app", limit=8)
+    g.cmd(rig, "export click chey", DONE, contains="clicked", limit=8)
+    g.check("unknown generic window controlled via UIA primitives",
+            "Export" in f.generic["unknownapp.exe"]["state"].get("clicked", []))
+    g.check("discover_apps lists installed + catalog",
+            "Acme Studio" in f.discover_apps() and "Brave" in f.discover_apps())
+    # Chrome messaging still stays Chrome (RC6 preserved)
+    rig = Rig(); f = rig.fake
+    g.cmd(rig, "linkedin open chey", DONE, limit=8)
+    g.cmd(rig, "open messaging option", DONE, contains="messages", limit=8)
+    g.check("Chrome messaging stays Chrome tab",
+            "linkedin.com/messaging" in f.tabs[f.active]["url"])
 
 
     total = len(g.rows)

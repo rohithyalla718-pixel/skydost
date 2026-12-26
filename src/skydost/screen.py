@@ -44,11 +44,27 @@ class ScreenState:
     tab_url: str = ""
     tab_title: str = ""
     picker_visible: bool = False
+    browser: str = ""          # chrome|brave|edge|firefox (live browser)
+    doc_text: str = ""         # editor document text when readable
     elements: list = field(default_factory=list)   # list[Element]
     source: str = "title"     # title | uia | vision
 
     def as_dict(self):
+        from .privacy import is_sensitive_surface, is_blocked_security_surface, safe_url_for_log
+        sensitive = is_sensitive_surface(self)
+        sec_only = is_blocked_security_surface(self)
+        if sensitive:
+            return {"app": self.app,
+                    "window_title": "[hidden-private-window]" if sec_only else self.window_title[:40],
+                    "element_count": len(self.elements),
+                    "chrome_profile": self.chrome_profile,
+                    "chrome_profile_name": self.chrome_profile_name,
+                    "tab_url": safe_url_for_log(self.tab_url),
+                    "tab_title": "[hidden-private-surface]" if sec_only else "[private-chat-surface]",
+                    "picker_visible": self.picker_visible, "source": self.source,
+                    "elements": ["[hidden-private-surface]"]}
         return {"app": self.app, "window_title": self.window_title,
+                "element_count": len(self.elements),
                 "chrome_profile": self.chrome_profile,
                 "chrome_profile_name": self.chrome_profile_name,
                 "tab_url": self.tab_url, "tab_title": self.tab_title,
@@ -149,7 +165,15 @@ def find_element(elements: list[Element], want: str,
                  or tok + "s" in label for tok in w.split()):
             score = 40
         else:
-            continue
+            # partial overlap: "india match score" -> "India Matches"
+            toks = [x for x in w.split() if len(x) > 2]
+            hit = sum(1 for tok in toks
+                      if tok in label or tok.rstrip("s") in label
+                      or tok + "s" in label)
+            if toks and hit >= 2 and hit / len(toks) >= 0.5:
+                score = 25 + hit
+            else:
+                continue
         if e.role in ("Link", "Hyperlink"):
             score += 5
         if e.role in ("Button",):
@@ -224,7 +248,129 @@ def is_message_box(element) -> bool:
     'hi' into LinkedIn's messaging SEARCH box)."""
     blob = _norm(" ".join([element.label(), str(element.meta.get("placeholder", "")),
                            str(element.meta.get("aria", ""))]))
-    if "search" in blob:
+    if element.is_password or any(w in blob for w in ("search","address","comment","password")):
         return False
     return any(k in blob for k in ("write a message", "type a message",
                                    "message", "reply", "comment"))
+
+
+# ------------------------------------------------- RC6: link/chat ranking
+NAV_LABELS = {"skip to main content", "accessibility help", "go to google home",
+              "ai mode", "all", "news", "videos", "images", "forums", "shopping",
+              "short videos", "more", "tools", "settings", "privacy", "terms",
+              "about", "advertising", "business", "how search works", "home",
+              "my account", "browse series", "browse team", "browse player",
+              "schedule", "archives", "photos", "get support", "iphone",
+              "android", "sign in", "to get missing image descriptions open the context menu"}
+NAV_PREFIXES = ("skip to", "accessibility", "to get missing image")
+
+
+def is_nav_link(element) -> bool:
+    """Header/footer/nav/extension links are never numbered results.
+    RC5 log: '1st link' clicked 'Skip to main content' three times."""
+    lab = _norm(element.label())
+    href = str(element.meta.get("href", "")).lower()
+    if element.meta.get("nav") or element.meta.get("kind") == "nav":
+        return True
+    if lab in NAV_LABELS or any(lab.startswith(x) for x in NAV_PREFIXES):
+        return True
+    if href.startswith(("chrome://", "chrome-extension://", "about:", "javascript:")):
+        return True
+    if "wallsflow" in lab or "extension" in lab and "new tab" in lab:
+        return True
+    return False
+
+
+def rank_links(elements, url: str = "") -> list:
+    """Numbered page links in user order. On Google Search the numbered
+    links are the main results (h3 anchors / external result hrefs);
+    nav/header/footer/extension links are excluded everywhere."""
+    links = [e for e in page_elements(elements)
+             if e.role in ("Link", "Hyperlink") and not is_nav_link(e)]
+    seen, out = set(), []
+    for e in links:
+        k = (e.label().lower(), str(e.meta.get("href", "")))
+        if k in seen:
+            continue
+        seen.add(k); out.append(e)
+    if "google." in (url or "") and "/search" in (url or ""):
+        main = [e for e in out if e.meta.get("main_result")]
+        if main:
+            return main
+        ext = [e for e in out
+               if str(e.meta.get("href", "")).startswith("http")
+               and "google." not in str(e.meta.get("href", "")).split("/")[2:3].__str__()]
+        # external result anchors (not google.com nav) first, in DOM order
+        ext = [e for e in out if str(e.meta.get("href", "")).startswith("http")
+               and "://www.google." not in str(e.meta.get("href", ""))
+               and "://google." not in str(e.meta.get("href", ""))]
+        if ext:
+            return ext
+        junk = ("read more", "more results", "translate this")
+        clean = [e for e in out if not e.label().lower().startswith(junk)]
+        titled = [e for e in clean if re.search(r"https?://", e.label())]
+        return titled or clean
+    return out
+
+
+def conversation_elements(elements) -> list:
+    """Real conversation rows only — never nav (Home/Jobs/Notifications)."""
+    nav = {"home", "my network", "jobs", "notifications", "messaging",
+           "message", "post a job", "linkedin", "search", "focused",
+           "unread", "connections", "inmail", "starred"}
+    out, seen = [], set()
+    for e in page_elements(elements):
+        lab = e.label()
+        if _norm(lab) in nav or "notifications" in _norm(lab):
+            continue
+        if e.meta.get("kind") == "chat" or e.role == "ListItem":
+            if lab.lower() not in seen:
+                seen.add(lab.lower()); out.append(e)
+    return out
+
+
+def surface_label(state) -> str:
+    """Live surface for context lock: desktop app vs Chrome tab vs Settings."""
+    app = (state.app or "").lower()
+    title = (state.window_title or state.tab_title or "")
+    url = (state.tab_url or "").lower()
+    blob = (app + " " + title).lower()
+    if "systemsettings" in app or title.strip().lower() == "settings":
+        return "Settings app"
+    from .universal import BROWSERS, browser_kind
+    kind = getattr(state, "browser", "") or browser_kind(app)
+    if kind or url.startswith("http"):
+        bname = BROWSERS.get(kind or "chrome", {}).get("name", "Chrome")
+        for name in ("linkedin", "whatsapp", "youtube", "gmail", "github",
+                     "cricbuzz"):
+            if name in url or name in title.lower():
+                disp = {"linkedin": "LinkedIn", "whatsapp": "WhatsApp"}.get(name, name.title())
+                return f"{disp} ({bname} tab)"
+        return f"{bname} tab"
+    for name in ("linkedin", "whatsapp", "spotify", "discord", "telegram"):
+        if name in blob:
+            disp = {"linkedin": "LinkedIn", "whatsapp": "WhatsApp"}.get(name, name.title())
+            return f"{disp} (desktop app)"
+    if "code" in app or "visual studio code" in blob:
+        return "VS Code (desktop app)"
+    if "notepad" in app:
+        return "Notepad (desktop app)"
+    if app:
+        return f"{app.replace('.exe','').title()} (desktop app)"
+    return title or "desktop"
+
+
+def live_site(state) -> str:
+    """Site key of live surface (desktop or tab), else ''."""
+    blob = ((state.app or "") + " " + (state.window_title or "") + " " +
+            (state.tab_url or "")).lower()
+    for name in ("linkedin", "whatsapp", "youtube", "gmail", "github",
+                 "cricbuzz", "facebook", "instagram"):
+        if name in blob:
+            return name
+    return ""
+
+
+def is_desktop_surface(state) -> bool:
+    return "(desktop app)" in surface_label(state) or \
+        surface_label(state) == "Settings app"

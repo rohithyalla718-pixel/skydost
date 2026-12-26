@@ -1,0 +1,36 @@
+SkyDost RC44 (alpha) — live acceptance checklist
+Note: the sequence below was written for an earlier avatar edition and is
+kept as an acceptance checklist. Current release is RC44; README.md is the
+source of truth for setup, settings and limitations.
+
+Use a test account and a consenting test contact. Stop if the foreground, recipient, body or pointer differs from the instruction.
+1. Open Microsoft Edge. Confirm an Edge browser window is in front. Say “close it” on a disposable window. Verify the window disappears.
+2. Bring the LinkedIn desktop app to the front. Say “messaging open chey”. Verify the pointer reaches the top button and the inbox becomes visible. From Notifications, repeat with “open messaging”.
+3. In Brave WhatsApp Web, filter to a test contact. Say “click on Alex” with the real contact name. Check the conversation header. Repeat from the filtered list using “Alex meda click chey”.
+4. Say “Alex chat lo hi message pettu”. Confirm the exact display name and text. Reply no and discard the remaining draft yourself.
+5. Try “Search for Maya Rao”, “Maya Rao కి meeting at 5 అని message పంపు” and “సాయి గౌతమ్ ని వెతుకు” with matching test names. Verify that only the name enters search. If two contacts match, check for a numbered question.
+6. Only for an intended test send, approve once. Check the outgoing entry. Never repeat a failed verification without inspecting the conversation.
+7. In ChatGPT Web say “hi message pettu”. Check for the ChatGPT draft and approval. Reply no. Use a new draft and change tabs before approval. No send should occur in a different tab.
+8. Verify Ready after each response. Use Export log if needed. Logs may include private text. Review them locally before sharing.
+
+Additional checks
+
+Start with a blank disposable Notepad window and no unsaved work.
+A. Run "pointer test" twice, then "pointer corners test". Expect movement only.
+B. Run "maximise", "restore", "minimise". Reopen from the taskbar, then say "close it". Check the same window and Ready after each action.
+C. Open Chrome in a disposable window. Run "maximize", "restore", "chrome close chey". Confirm that window closes. If prompted to save, handle the dialog yourself.
+D. Open Settings. Try "click Apps", "click Accounts", "click Windows Update", "click update history", then "close settings".
+E. In the intended test conversation app, use "search Alex", "hi type chey", "no". Clear the draft manually. Try "Alex chat lo hi message pettu" and decline again. Replace the name with a real test contact.
+F. Continue with the checks below. Stop if the pointer, recipient, focus or Live label is wrong. Export log and review private content locally.
+
+1. Use a disposable test account and an approved test contact. Open the app or its messaging view yourself. Check the Live line.
+2. Say "pointer test" twice. Neither should click. Keep other mouse automation idle. Stop or press Esc twice if needed.
+3. Replace the name and text in "Maya Rao ni search chesi aameki Hi! message pettu".
+   Verify the pointer goes to the app search, types only the name, opens the intended person and moves to the composer. Check the exact draft, header and approval text.
+4. Answer "no". Verify nothing was sent. Discard the remaining draft manually.
+5. With duplicate display names, expect a numbered question. If the account identifiers are missing, select the person manually. Do not guess.
+6. "Go to Maya Rao" followed by "send hi to her" should require the same confirmed conversation. Change the chat before approval. No send should occur.
+7. Only if you intend to send a real test message, give a new request and answer "yes" once. Inspect the outgoing bubble. Never repeat after an uncertain result without checking.
+8. For Gmail, check the full email address. For other apps check the exact contact and conversation. Do not approve a wrong transcript.
+9. In the YouTube tab try "search for telugu songs". Check the page search field and results. No message should be drafted.
+10. Every command should return to Ready. Export log only if helpful. Review private content before sharing.

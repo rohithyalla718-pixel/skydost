@@ -23,16 +23,16 @@ def test_rc5_intents():
     assert parse("scorecard open chey")[0].args["target"] == "scorecard"
     it = parse("kanipistunna chrome lo score card open chey mowa")[0]
     assert it.kind == "click" and it.args["target"] == "scorecard"
-    assert parse("from open chey")[0].args["app"] == "chrome"
+    assert parse("from open chey")[0].args.get("app") != "chrome"
 
 
 def test_page_elements_exclude_window_controls():
     els = [Element("Minimize", "Button"), Element("Maximize", "Button"),
            Element("Back", "Button"), Element("Forward", "Button"),
-           Element("Priya Sharma", "ListItem", meta={"kind": "chat"}),
+           Element("Abhiram Tanna", "ListItem", meta={"kind": "chat"}),
            Element("Live Cricket Score | Cricbuzz", "Link")]
     labels = [e.label() for e in page_elements(els)]
-    assert labels == ["Priya Sharma", "Live Cricket Score | Cricbuzz"]
+    assert labels == ["Abhiram Tanna", "Live Cricket Score | Cricbuzz"]
 
 
 def test_message_box_never_search_box():

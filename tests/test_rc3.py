@@ -9,16 +9,15 @@ def test_jarvis_intents():
     assert parse("search for linkedin")[0].kind == "open_site"
     assert parse("do you see the linkedin page")[0].kind == "screen"
     assert parse("linkedin signin chey")[0].kind == "signin"
-    it = parse("arun kumar ki hi bro ani message pampu")[0]
+    it = parse("ravi kumar ki hi bro ani message pampu")[0]
     assert it.kind == "draft_message" and it.args["text"] == "hi bro"
     assert parse("Chrome open cheyaku")[0].negated
 
 def test_profile_choice():
     profs = parse_local_state({"profile": {"info_cache": {
-        "Default": {"name": "Alex Personal", "user_name": "alex.personal@example.com"},
+        "Default": {"name": "user", "user_name": "user@example.com"},
         "Profile 1": {"name": "Alex", "user_name": "alex@example.com"}}}})
-    assert choose_profile(profs, preferred="Profile 1").directory == "Profile 1"
-    assert choose_profile(profs, preferred="Alex").directory == "Profile 1"
+    assert choose_profile(profs, want_name="alex").directory == "Profile 1"
 
 def test_screen_logic():
     login = ScreenState(tab_title="LinkedIn Login, Sign in",

@@ -1,0 +1,9 @@
+SkyDost RC44 (alpha) for Windows
+Quit any older SkyDost fully. Extract the whole archive to a new folder.
+Use 64-bit Python 3.11-3.14 with Tcl/Tk.
+Double-click INSTALL_SKYDOST.bat once; it installs and starts SkyDost.
+Use START_SKYDOST.bat for later launches.
+Right-click the avatar -> Settings to add your API keys (Gemini + Groq
+recommended, both free) and pick your Chrome profile. Main voice model:
+v253-gemini-live-1, with gemini-4-live as automatic fallback.
+Read README.md for setup, privacy, verification and limitations before use.
