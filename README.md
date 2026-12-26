@@ -31,27 +31,29 @@
 
 ## Watch the two main demos
 
-| 🇬🇧 English demo | 🇮🇳 Telugu demo |
+| 🇬🇧 **English main demo** | 🇮🇳 **Telugu main demo** |
 |---|---|
-| [![English main demo](docs/assets/thumbnails/clip05-english-intro.jpg)](docs/assets/clips/main-english.mp4) | [![Telugu main demo](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](docs/assets/clips/main-telugu.mp4) |
-| **[▶ main-english.mp4](docs/assets/clips/main-english.mp4)** (11s) | **[▶ main-telugu.mp4](docs/assets/clips/main-telugu.mp4)** (13s) |
+| [![▶ Watch the English main demo on the SkyDost website](docs/assets/thumbnails/clip05-english-intro.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) | [![▶ Watch the Telugu main demo on the SkyDost website](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) |
+| **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 11s — “Can you explain how you work?” SkyDost answers in English on a real Windows desktop. ([MP4 file](docs/assets/clips/main-english.mp4)) | **[▶ Watch on the website](https://rohithyalla718-pixel.github.io/skydost/#demo)** · 13s — “తెలుగులోనే మాట్లాడు” / “హాయ్, మీరు ఎవరు?” SkyDost replies in Telugu. ([MP4 file](docs/assets/clips/main-telugu.mp4)) |
+
+<p align="center"><strong><a href="https://rohithyalla718-pixel.github.io/skydost/#demo">▶ Open the demo page — both main videos, all 8 clips, and how they were recorded</a></strong></p>
 
 > **Honest dubbing disclosure.** These are real screen recordings of SkyDost working on a real laptop. The **user's spoken lines — English and Telugu — were re-voiced (dubbed) after recording for clarity**, because the original microphone audio was noisy. **SkyDost's own replies are the original audio from the session.** Editing only removed errors, dead air, waiting time, and private information (jump cuts where time was removed; typed text is sped up). The commands you hear are the commands that were given; nothing was staged after the fact. Demo footage may show an older `RC29` label on the avatar card — RC44 shows `SkyDost • RC44`.
 
 ## See it work
 
-All eight short clips from the same real sessions — one command or flow per clip, so you can check exactly what SkyDost did:
+All eight short clips from the same real sessions — one command or flow per clip, so you can check exactly what SkyDost did. Click any clip to watch it on the [SkyDost demo page](https://rohithyalla718-pixel.github.io/skydost/#demo), with the commands and recording notes beside it:
 
 | # | Clip | What it shows | Length |
 |---|---|---|---|
-| 1 | [![Clip 1](docs/assets/thumbnails/clip01-english-youtube.jpg)](docs/assets/clips/clip01-english-youtube.mp4) **[clip01 — English / YouTube](docs/assets/clips/clip01-english-youtube.mp4)** | English voice command opening and using YouTube | 25s |
-| 2 | [![Clip 2](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](docs/assets/clips/clip02-telugu-greeting.mp4) **[clip02 — Telugu greeting](docs/assets/clips/clip02-telugu-greeting.mp4)** | Telugu greeting and reply (also the Telugu main demo) | 13s |
-| 3 | [![Clip 3](docs/assets/thumbnails/clip03-telugu-long-demo.jpg)](docs/assets/clips/clip03-telugu-long-demo.mp4) **[clip03 — Telugu long demo](docs/assets/clips/clip03-telugu-long-demo.mp4)** | Longer Telugu voice session, multiple commands | 74s |
-| 4 | [![Clip 4](docs/assets/thumbnails/clip04-telugu-english-how-it-works.jpg)](docs/assets/clips/clip04-telugu-english-how-it-works.mp4) **[clip04 — How it works](docs/assets/clips/clip04-telugu-english-how-it-works.mp4)** | Telugu/English mix: asking SkyDost how it works | 26s |
-| 5 | [![Clip 5](docs/assets/thumbnails/clip05-english-intro.jpg)](docs/assets/clips/clip05-english-intro.mp4) **[clip05 — English intro](docs/assets/clips/clip05-english-intro.mp4)** | English introduction (also the English main demo) | 11s |
-| 6 | [![Clip 6](docs/assets/thumbnails/clip06-english-assistant.jpg)](docs/assets/clips/clip06-english-assistant.mp4) **[clip06 — English assistant](docs/assets/clips/clip06-english-assistant.mp4)** | English assistant conversation | 16s |
-| 7 | [![Clip 7](docs/assets/thumbnails/clip07-notepad-control.jpg)](docs/assets/clips/clip07-notepad-control.mp4) **[clip07 — Notepad control](docs/assets/clips/clip07-notepad-control.mp4)** | Controlling Notepad by voice/typing | 14s |
-| 8 | [![Clip 8](docs/assets/thumbnails/clip08-settings-control.jpg)](docs/assets/clips/clip08-settings-control.mp4) **[clip08 — Settings control](docs/assets/clips/clip08-settings-control.mp4)** | Opening and clicking through Windows Settings | 27s |
+| 1 | [![Clip 1](docs/assets/thumbnails/clip01-english-youtube.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip01 — English / YouTube](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip01-english-youtube.mp4)) | English voice command opening and using YouTube | 25s |
+| 2 | [![Clip 2](docs/assets/thumbnails/clip02-telugu-greeting.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip02 — Telugu greeting](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip02-telugu-greeting.mp4)) | Telugu greeting and reply (also the Telugu main demo) | 13s |
+| 3 | [![Clip 3](docs/assets/thumbnails/clip03-telugu-long-demo.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip03 — Telugu long demo](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip03-telugu-long-demo.mp4)) | Longer Telugu voice session, multiple commands | 74s |
+| 4 | [![Clip 4](docs/assets/thumbnails/clip04-telugu-english-how-it-works.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip04 — How it works](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip04-telugu-english-how-it-works.mp4)) | Telugu/English mix: asking SkyDost how it works | 26s |
+| 5 | [![Clip 5](docs/assets/thumbnails/clip05-english-intro.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip05 — English intro](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip05-english-intro.mp4)) | English introduction (also the English main demo) | 11s |
+| 6 | [![Clip 6](docs/assets/thumbnails/clip06-english-assistant.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip06 — English assistant](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip06-english-assistant.mp4)) | English assistant conversation | 16s |
+| 7 | [![Clip 7](docs/assets/thumbnails/clip07-notepad-control.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip07 — Notepad control](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip07-notepad-control.mp4)) | Controlling Notepad by voice/typing | 14s |
+| 8 | [![Clip 8](docs/assets/thumbnails/clip08-settings-control.jpg)](https://rohithyalla718-pixel.github.io/skydost/#demo) **[clip08 — Settings control](https://rohithyalla718-pixel.github.io/skydost/#demo)** ([MP4](docs/assets/clips/clip08-settings-control.mp4)) | Opening and clicking through Windows Settings | 27s |
 
 Same disclosure as above: user voice re-voiced for clarity (English and Telugu), SkyDost replies original, errors/private details/gaps cut.
 
