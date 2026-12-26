@@ -194,6 +194,40 @@ footer{padding:42px 0 54px;border-top:1px solid rgba(124,174,255,.14);color:var(
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* 3D motion + fades */
+body::after{content:"";position:fixed;inset:-40%;pointer-events:none;z-index:-2;background:conic-gradient(from 120deg at 50% 50%,transparent 0deg,rgba(36,124,255,.10) 70deg,transparent 150deg,rgba(140,236,255,.07) 230deg,transparent 320deg);animation:aurora 26s linear infinite;will-change:transform}
+@keyframes aurora{to{transform:rotate(360deg)}}
+.hero{perspective:1100px}
+.hero .eyebrow,.hero h1,.hero .sub,.hero .cta,.hero .note,.hero-points{animation:heroIn .9s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{animation-delay:.12s}.hero .sub{animation-delay:.24s}.hero .cta{animation-delay:.36s}.hero .note{animation-delay:.46s}.hero-points{animation-delay:.56s}
+@keyframes heroIn{from{opacity:0;transform:translateY(26px) rotateX(7deg)}to{opacity:1;transform:none}}
+.command-pill{transform-style:preserve-3d;transition:transform .35s ease,box-shadow .35s ease;will-change:transform}
+.command-pill img{transform:translateZ(34px)}
+.command-copy{transform:translateZ(22px)}
+.wave{transform:translateZ(26px)}
+.brand img{transition:transform .4s ease}
+.brand:hover img{transform:rotateY(18deg) rotateX(-8deg) scale(1.06)}
+.btn{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 44px rgba(36,124,255,.38)}
+.btn:active{transform:translateY(-1px) scale(.99)}
+.chip{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.chip:hover{transform:translateY(-2px)}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.card,.clip,.faq details,.screen-demo,.answer-card{transform-style:preserve-3d;transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease;will-change:transform}
+.card:hover,.faq details:hover{border-color:rgba(140,236,255,.5);box-shadow:0 26px 60px rgba(0,0,0,.42)}
+.clip:hover{transform:translateY(-5px);box-shadow:0 30px 66px rgba(0,0,0,.5)}
+.clip .play span{transition:transform .3s ease}
+.clip:hover .play span{transform:scale(1.14)}
+.person img{transition:transform .35s ease,border-color .35s ease}
+.person:hover img{transform:translateY(-5px) rotateY(14deg);border-color:rgba(140,236,255,.65)}
+.steps li{transition:transform .3s ease,border-color .3s ease}
+.steps li:hover{transform:translateX(6px);border-color:rgba(140,236,255,.45)}
+.modal.open .modal-box{animation:modalIn .38s cubic-bezier(.2,.8,.25,1) both}
+@keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:900px){.reveal{transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}.reveal{opacity:1;transform:none;transition:none}.command-pill,.card,.clip{transition:none}}
 </style>
 </head>
 <body>
@@ -632,6 +666,50 @@ footer{padding:42px 0 54px;border-top:1px solid rgba(124,174,255,.14);color:var(
   document.getElementById('modalClose').addEventListener('click',closeVideo);
   modal.addEventListener('click',function(event){if(event.target===modal){closeVideo();}});
   document.addEventListener('keydown',function(event){if(event.key==='Escape'){closeVideo();}});
+})();
+</script>
+
+<script>
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  /* Scroll reveal fade-up */
+  var targets=document.querySelectorAll('section .kicker,section h2,section .lead,.card,.clip,.faq details,.steps li,.screen-demo,.answer-card,.table-wrap,.person,.warning,.subhead');
+  if(reduced||!('IntersectionObserver' in window)){
+    targets.forEach(function(el){el.classList.add('in');});
+  }else{
+    targets.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=((i%4)*70)+'ms';});
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    targets.forEach(function(el){io.observe(el);});
+  }
+  if(reduced||!fine){return;}
+  /* Hero parallax + 3D tilt on command pill */
+  var hero=document.querySelector('.hero'),pill=document.querySelector('.command-pill');
+  if(hero&&pill){
+    var raf=null;
+    hero.addEventListener('mousemove',function(ev){
+      if(raf){return;}
+      raf=requestAnimationFrame(function(){
+        raf=null;
+        var r=hero.getBoundingClientRect();
+        var x=(ev.clientX-r.left)/r.width-.5, y=(ev.clientY-r.top)/r.height-.5;
+        pill.style.transform='rotateY('+(x*14)+'deg) rotateX('+(-y*12)+'deg) translateY('+(y*8)+'px)';
+        pill.style.boxShadow='0 '+(22+Math.abs(y)*22)+'px 60px rgba(0,0,0,.48),0 0 44px rgba(57,185,255,'+(0.16+Math.abs(x)*0.22)+')';
+      });
+    });
+    hero.addEventListener('mouseleave',function(){pill.style.transform='';pill.style.boxShadow='';});
+  }
+  /* Cards 3D hover tilt */
+  document.querySelectorAll('.card,.screen-demo,.answer-card').forEach(function(card){
+    card.addEventListener('mousemove',function(ev){
+      var r=card.getBoundingClientRect();
+      var x=(ev.clientX-r.left)/r.width-.5, y=(ev.clientY-r.top)/r.height-.5;
+      card.style.transform='perspective(900px) rotateY('+(x*7)+'deg) rotateX('+(-y*7)+'deg) translateY(-4px)';
+    });
+    card.addEventListener('mouseleave',function(){card.style.transform='';});
+  });
 })();
 </script>
 </body>
